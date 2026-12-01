@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as fs from 'fs';
 
 export interface JrxmlParameterCondition {
@@ -367,11 +368,11 @@ export function parseJrxml(xmlContent: string): JrxmlMetadata {
   }
 
   const variables: JrxmlVariable[] = [
-    { name: 'PAGE_NUMBER', className: 'java.lang.Integer', description: 'Número da página atual' },
-    { name: 'PAGE_COUNT', className: 'java.lang.Integer', description: 'Quantidade de registros na página' },
-    { name: 'COLUMN_NUMBER', className: 'java.lang.Integer', description: 'Número da coluna atual' },
-    { name: 'COLUMN_COUNT', className: 'java.lang.Integer', description: 'Quantidade de registros na coluna' },
-    { name: 'REPORT_COUNT', className: 'java.lang.Integer', description: 'Total de registros processados no relatório' }
+    { name: 'PAGE_NUMBER', className: 'java.lang.Integer', description: vscode.l10n.t('Current page number') },
+    { name: 'PAGE_COUNT', className: 'java.lang.Integer', description: vscode.l10n.t('Number of records on the page') },
+    { name: 'COLUMN_NUMBER', className: 'java.lang.Integer', description: vscode.l10n.t('Current column number') },
+    { name: 'COLUMN_COUNT', className: 'java.lang.Integer', description: vscode.l10n.t('Number of records in the column') },
+    { name: 'REPORT_COUNT', className: 'java.lang.Integer', description: vscode.l10n.t('Total report records processed') }
   ];
 
   const varRegex =
@@ -394,7 +395,7 @@ export function parseJrxml(xmlContent: string): JrxmlMetadata {
       name: rawName,
       className,
       ...(calculation ? { calculation } : {}),
-      ...(description ? { description } : calculation ? { description: `Cálculo: ${calculation}` } : {})
+      ...(description ? { description } : calculation ? { description: vscode.l10n.t('Calculation: {0}', calculation) } : {})
     };
 
     variables.push(varEntry);

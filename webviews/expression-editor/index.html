@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{uiLanguage}}">
 <head>
   <meta charset="UTF-8">
   <meta
@@ -9,6 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jasper Expression Editor</title>
   <link rel="stylesheet" href="{{styleUri}}">
+  <meta name="jasper-l10n" content="{{l10nData}}">
 </head>
 <body data-worker-uri="{{workerUri}}">
   <div class="expr-app">
@@ -24,12 +25,12 @@
         </div>
 
         <div class="context-row">
-          <label for="selExpressionSwitch" class="small-label">Expressão no Relatório:</label>
-          <select id="selExpressionSwitch" class="select-control" title="Alternar entre as expressões do relatório atual">
+          <label for="selExpressionSwitch" class="small-label">{{l10n:Report Expression:}}</label>
+          <select id="selExpressionSwitch" class="select-control" title="{{l10n:Switch between expressions in the current report}}">
           </select>
 
-          <label for="selLanguage" class="small-label">Linguagem:</label>
-          <select id="selLanguage" class="select-control select-lang" title="Linguagem da expressão (Groovy ou Java)">
+          <label for="selLanguage" class="small-label">{{l10n:Language:}}</label>
+          <select id="selLanguage" class="select-control select-lang" title="{{l10n:Expression language (Groovy or Java)}}">
             <option value="groovy">Groovy</option>
             <option value="java">Java</option>
           </select>
@@ -37,14 +38,14 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" id="btnRevealXml" class="btn btn-secondary" title="Posicionar cursor na linha correspondente do XML">
-          Ver no XML
+        <button type="button" id="btnRevealXml" class="btn btn-secondary" title="{{l10n:Move the cursor to the corresponding line in the XML}}">
+          {{l10n:View in XML}}
         </button>
-        <button type="button" id="btnSaveExpression" class="btn btn-secondary" title="Salvar expressão no XML original (Ctrl+S)">
-          Salvar <kbd>Ctrl+S</kbd>
+        <button type="button" id="btnSaveExpression" class="btn btn-secondary" title="{{l10n:Save the expression to the original XML (Ctrl+S)}}">
+          {{l10n:Save}} <kbd>Ctrl+S</kbd>
         </button>
-        <button type="button" id="btnSaveAndClose" class="btn btn-primary" title="Salvar expressão no XML e fechar editor (Ctrl+Enter)">
-          Salvar e Fechar <kbd>Ctrl+Enter</kbd>
+        <button type="button" id="btnSaveAndClose" class="btn btn-primary" title="{{l10n:Save the expression to XML and close the editor (Ctrl+Enter)}}">
+          {{l10n:Save and Close}} <kbd>Ctrl+Enter</kbd>
         </button>
       </div>
     </header>
@@ -57,10 +58,10 @@
           <code>if</code> Null-Check
         </button>
         <button type="button" class="chip-btn snippet-btn" data-snippet="fmt" title="new java.text.SimpleDateFormat(&quot;dd/MM/yyyy&quot;).format($F{DATA})">
-          <code>fmt</code> Data BR
+          <code>fmt</code> {{l10n:Brazilian Date}}
         </button>
         <button type="button" class="chip-btn snippet-btn" data-snippet="money" title="new java.text.DecimalFormat(&quot;#,##0.00&quot;).format($F{VALOR})">
-          <code>money</code> Moeda
+          <code>money</code> {{l10n:Currency}}
         </button>
         <button type="button" class="chip-btn snippet-btn" data-snippet="nullsafe" title="$F{CAMPO}?.toString() ?: &quot;&quot;">
           <code>nullsafe</code> Safe ?.
@@ -83,11 +84,11 @@
       <div class="toolbar-divider"></div>
 
       <div class="toolbar-group">
-        <label for="selCommonFunctions" class="group-label">Funções:</label>
+        <label for="selCommonFunctions" class="group-label">{{l10n:Functions:}}</label>
         <select id="selCommonFunctions" class="select-control">
-          <option value="">+ Inserir função / utilitário...</option>
+          <option value="">{{l10n:+ Insert function or utility...}}</option>
         </select>
-        <button type="button" id="btnTriggerSuggest" class="chip-btn" title="Abrir sugestões de Autocomplete Contextual (Ctrl+Space)">
+        <button type="button" id="btnTriggerSuggest" class="chip-btn" title="{{l10n:Show contextual completion suggestions (Ctrl+Space)}}">
           Autocomplete <kbd>Ctrl+Space</kbd>
         </button>
       </div>
@@ -108,12 +109,12 @@
             <div class="status-left">
               <span id="cursorStatus">Ln 1, Col 1</span>
               <span class="status-sep">•</span>
-              <span id="validationSummaryBadge" class="status-valid">&#10003; Expressão válida</span>
+              <span id="validationSummaryBadge" class="status-valid">{{l10n:✓ Valid expression}}</span>
             </div>
             <div class="status-right">
-              <span>Tipo Inferido: <strong id="inferredTypeBadge">java.lang.Object</strong></span>
+              <span>{{l10n:Inferred Type:}} <strong id="inferredTypeBadge">java.lang.Object</strong></span>
               <span class="status-sep">•</span>
-              <span>Esperado: <strong id="expectedTypeBadge">java.lang.Object</strong></span>
+              <span>{{l10n:Expected:}} <strong id="expectedTypeBadge">java.lang.Object</strong></span>
             </div>
           </div>
         </div>
@@ -123,22 +124,22 @@
           <!-- Real-Time Validation Panel -->
           <div class="panel-box validation-box">
             <div class="panel-box-header">
-              <h2>Validação em Tempo Real</h2>
-              <span class="count-pill" id="diagCountPill">0 problemas</span>
+              <h2>{{l10n:Live Validation}}</h2>
+              <span class="count-pill" id="diagCountPill">{{l10n:0 problems}}</span>
             </div>
             <div id="diagnosticsList" class="diagnostics-list">
-              <div class="empty-ok">&#10003; Nenhum erro de sintaxe, referência ou tipo encontrado.</div>
+              <div class="empty-ok">{{l10n:✓ No syntax, reference, or type errors found.}}</div>
             </div>
           </div>
 
           <!-- Live Preview & Mock Data Panel -->
           <div class="panel-box preview-box">
             <div class="panel-box-header">
-              <h2>Preview de Resultado (Dados Mock)</h2>
+              <h2>{{l10n:Result Preview (Mock Data)}}</h2>
               <div class="preview-header-actions">
                 <span class="exec-time" id="previewTimeBadge">0ms</span>
-                <button type="button" id="btnRegenerateMock" class="btn-link" title="Gerar novos valores sintéticos para os campos">
-                  &#8635; Resetar Mock
+                <button type="button" id="btnRegenerateMock" class="btn-link" title="{{l10n:Generate new synthetic field values}}">
+                  {{l10n:↻ Reset Mock Data}}
                 </button>
               </div>
             </div>
@@ -146,7 +147,7 @@
             <!-- Result Output Card -->
             <div id="previewResultCard" class="preview-result-card">
               <div class="preview-value-row">
-                <span class="preview-label">Resultado:</span>
+                <span class="preview-label">{{l10n:Result:}}</span>
                 <code id="previewFormattedValue" class="preview-value">"Maria da Silva"</code>
                 <span id="previewResultTypeBadge" class="type-pill">String</span>
               </div>
@@ -159,7 +160,7 @@
 
             <!-- Editable Mock Values Table -->
             <div class="mock-table-wrapper">
-              <div class="mock-table-title">Dados Sintéticos (edite para testar cenários ou <code>null</code>):</div>
+              <div class="mock-table-title">{{l10n:Synthetic Data (edit to test scenarios or}} <code>null</code>):</div>
               <div id="mockInputsContainer" class="mock-inputs-list"></div>
             </div>
           </div>
@@ -169,19 +170,19 @@
       <!-- Right Sidebar: Report Metadata ($F{}, $P{}, $V{}) -->
       <aside class="metadata-sidebar">
         <div class="sidebar-header">
-          <h2>Elementos do Relatório</h2>
+          <h2>{{l10n:Report Elements}}</h2>
           <input
             type="text"
             id="sidebarSearchInput"
             class="search-input"
-            placeholder="Buscar $F{}, $P{}, $V{}..."
+            placeholder="{{l10n:Search $F{}, $P{}, $V{}...}}"
             autocomplete="off"
           >
           <div class="sidebar-tabs" role="tablist">
-            <button type="button" class="tab-btn active" data-tab="all">Todos</button>
-            <button type="button" class="tab-btn" data-tab="F">$F Campos</button>
-            <button type="button" class="tab-btn" data-tab="P">$P Parâm.</button>
-            <button type="button" class="tab-btn" data-tab="V">$V Variáv.</button>
+            <button type="button" class="tab-btn active" data-tab="all">{{l10n:All}}</button>
+            <button type="button" class="tab-btn" data-tab="F">{{l10n:$F Fields}}</button>
+            <button type="button" class="tab-btn" data-tab="P">{{l10n:$P Params}}</button>
+            <button type="button" class="tab-btn" data-tab="V">{{l10n:$V Vars}}</button>
           </div>
         </div>
 
@@ -190,6 +191,7 @@
     </main>
   </div>
 
+  <script nonce="{{nonce}}" src="{{l10nUri}}"></script>
   <script nonce="{{nonce}}" src="{{monacoUri}}"></script>
   <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
 </body>

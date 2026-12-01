@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as path from 'path';
 import { ConnectionManager } from './connectionManager';
 import { JrxmlField, JrxmlParameter, JrxmlParser, jrxmlParser as defaultParser, TextDocumentLike } from './jrxmlParser';
@@ -129,13 +130,13 @@ export class FieldAnalyzer {
     const activeProfile = await this.connectionManager.getActiveProfile();
     if (!activeProfile) {
       throw new Error(
-        'Nenhuma conexão de banco de dados ativa. Selecione ou cadastre uma conexão na barra lateral JasperReports.'
+        vscode.l10n.t('No active database connection. Select or add a connection in the JasperReports sidebar.')
       );
     }
 
     if (!metadata.queryString || metadata.queryString.trim().length === 0) {
       throw new Error(
-        'O relatório atual não possui uma tag <queryString> com consulta SQL para analisar no banco.'
+        vscode.l10n.t('The current report has no <queryString> with a SQL query to inspect.')
       );
     }
 
@@ -183,7 +184,7 @@ export class FieldAnalyzer {
           ...field,
           validationStatus: 'OK',
           validationSeverity: 'ok',
-          validationMessage: `Tipo válido (${field.javaClass})`
+          validationMessage: vscode.l10n.t('Valid type ({0})', field.javaClass)
         };
       }
       return {

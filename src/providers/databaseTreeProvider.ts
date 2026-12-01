@@ -25,7 +25,7 @@ export class DatabaseTreeItem extends vscode.TreeItem {
         : `Personalizado (${profile.customDriverClass || 'JAR'})`;
 
     const tooltip = new vscode.MarkdownString(undefined, true);
-    tooltip.appendMarkdown(`**${profile.name}** ${isActive ? '*(Ativa)*' : '*(Inativa)*'}\n\n`);
+    tooltip.appendMarkdown(`**${profile.name}** ${isActive ? vscode.l10n.t('*(Active)*') : vscode.l10n.t('*(Inactive)*')}\n\n`);
     tooltip.appendMarkdown(`- **Driver:** ${driverLabel}\n`);
     if (profile.host) {
       tooltip.appendMarkdown(`- **Host:** \`${profile.host}:${profile.port ?? ''}\`\n`);
@@ -34,7 +34,7 @@ export class DatabaseTreeItem extends vscode.TreeItem {
       tooltip.appendMarkdown(`- **Database / Service:** \`${profile.database}\`\n`);
     }
     if (profile.user) {
-      tooltip.appendMarkdown(`- **Usuário:** \`${profile.user}\`\n`);
+      tooltip.appendMarkdown(vscode.l10n.t('- **User:** `{0}`\n', profile.user));
     }
     if (profile.driver === 'custom' && profile.customDriverPath) {
       tooltip.appendMarkdown(`- **JAR:** \`${profile.customDriverPath}\`\n`);
@@ -44,7 +44,7 @@ export class DatabaseTreeItem extends vscode.TreeItem {
     // Clicar no item na árvore permite marcá-lo como conexão ativa
     this.command = {
       command: 'jasper.setActiveConnection',
-      title: 'Definir como Conexão Ativa',
+      title: vscode.l10n.t('Set as Active Connection'),
       arguments: [this]
     };
   }

@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   const form = document.getElementById('serverForm');
@@ -45,25 +46,25 @@
 
   function validateForm(payload, isSave) {
     if (isSave && !payload.name) {
-      showStatus('Informe o Nome do Perfil.', 'error');
+      showStatus(t('Enter the profile name.'), 'error');
       nameInput.focus();
       return false;
     }
 
     if (!payload.baseUrl) {
-      showStatus('Informe a URL Base do JasperServer.', 'error');
+      showStatus(t('Enter the JasperServer base URL.'), 'error');
       baseUrlInput.focus();
       return false;
     }
 
     if (!/^https?:\/\/.+/i.test(payload.baseUrl)) {
-      showStatus('A URL Base deve iniciar com http:// ou https://.', 'error');
+      showStatus(t('The base URL must start with http:// or https://.'), 'error');
       baseUrlInput.focus();
       return false;
     }
 
     if (!payload.username) {
-      showStatus('Informe o Usuário de acesso ao JasperServer.', 'error');
+      showStatus(t('Enter the JasperServer user.'), 'error');
       usernameInput.focus();
       return false;
     }
@@ -78,7 +79,7 @@
       return;
     }
 
-    showStatus('Testando comunicação com o JasperServer...', 'info');
+    showStatus(t('Testing the JasperServer connection...'), 'info');
     testServerBtn.disabled = true;
 
     vscode.postMessage({
@@ -115,7 +116,7 @@
         testServerBtn.disabled = false;
 
         if (profile) {
-          formTitle.textContent = 'Editar Servidor: ' + profile.name;
+          formTitle.textContent = t('Edit Server: ') + profile.name;
           profileIdInput.value = profile.id || '';
           nameInput.value = profile.name || '';
           baseUrlInput.value = profile.baseUrl || '';
@@ -124,25 +125,25 @@
           passwordInput.value = '';
 
           if (message.hasSavedPassword) {
-            passwordInput.placeholder = '•••••••• (Deixe em branco para manter a senha atual)';
+            passwordInput.placeholder = t('•••••••• (Leave blank to keep the current password)');
             passwordHint.textContent =
-              'Senha já salva no SecretStorage. Preencha apenas se desejar alterá-la.';
+              t('The password is saved in SecretStorage. Fill in this field to change it.');
           } else {
-            passwordInput.placeholder = 'Digite a senha do servidor';
+            passwordInput.placeholder = t('Enter the server password');
             passwordHint.textContent =
-              'Armazenada com criptografia via VS Code SecretStorage.';
+              t('Stored with encryption through VS Code SecretStorage.');
           }
         } else {
-          formTitle.textContent = 'Novo Servidor JasperServer';
+          formTitle.textContent = t('New JasperServer');
           profileIdInput.value = '';
           nameInput.value = '';
           baseUrlInput.value = 'http://localhost:8080/jasperserver';
           organizationInput.value = '';
           usernameInput.value = 'jasperadmin';
           passwordInput.value = '';
-          passwordInput.placeholder = 'Digite a senha do servidor';
+          passwordInput.placeholder = t('Enter the server password');
           passwordHint.textContent =
-            'Armazenada com criptografia via VS Code SecretStorage.';
+            t('Stored with encryption through VS Code SecretStorage.');
         }
         break;
       }
@@ -155,7 +156,7 @@
 
       case 'saveError': {
         saveServerBtn.disabled = false;
-        showStatus(message.message || 'Erro ao salvar o servidor.', 'error');
+        showStatus(message.message || t('Could not save the server.'), 'error');
         break;
       }
     }

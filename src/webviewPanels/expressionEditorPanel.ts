@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -97,7 +98,7 @@ export class ExpressionEditorPanel implements vscode.Disposable {
 
     if (!targetDoc) {
       void vscode.window.showWarningMessage(
-        'Abra um relatório .jrxml para editar expressões no Expression Editor.'
+        vscode.l10n.t('Open a .jrxml report to edit expressions in the Expression Editor.')
       );
       return undefined;
     }
@@ -180,7 +181,7 @@ export class ExpressionEditorPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot, mediaRoot]
+        localResourceRoots: [webviewRoot, mediaRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -464,7 +465,7 @@ export class ExpressionEditorPanel implements vscode.Disposable {
           newExpression
         );
         if (!applied) {
-          throw new Error('Não foi possível aplicar a edição no documento XML.');
+          throw new Error(vscode.l10n.t('Could not apply the edit to the XML document.'));
         }
       } else {
         // Documento .jrexpr ou arquivo sem tag prévia
@@ -488,9 +489,9 @@ export class ExpressionEditorPanel implements vscode.Disposable {
 
       const timestamp = new Date().toLocaleTimeString('pt-BR');
       this.outputChannel.appendLine(
-        `[${timestamp}] [ExpressionEditor] Expressão salva em "${path.basename(
+        vscode.l10n.t('[{0}] [ExpressionEditor] Expression saved in "{1}" (<{2}> L{3})', timestamp, path.basename(
           this.document.fileName
-        )}" (<${this.activeOccurrence.tagName}> L${this.activeOccurrence.startLine + 1})`
+        ), this.activeOccurrence.tagName, this.activeOccurrence.startLine + 1)
       );
 
       if (this.onAfterSaveCallback) {
@@ -500,15 +501,13 @@ export class ExpressionEditorPanel implements vscode.Disposable {
       await this.panel.webview.postMessage({
         command: 'saveSuccess',
         expression: newExpression,
-        message: `Expressão salva em <${this.activeOccurrence.tagName}> (Linha ${
-          this.activeOccurrence.startLine + 1
-        })`
+        message: vscode.l10n.t('Expression saved in <{0}> (Line {1})', this.activeOccurrence.tagName, this.activeOccurrence.startLine + 1)
       });
 
       void vscode.window.showInformationMessage(
-        `Expressão atualizada em <${this.activeOccurrence.tagName}> (${path.basename(
+        vscode.l10n.t('Expression updated in <{0}> ({1}).', this.activeOccurrence.tagName, path.basename(
           this.document.fileName
-        )}).`
+        ))
       );
 
       if (closeAfterSave) {
@@ -518,12 +517,12 @@ export class ExpressionEditorPanel implements vscode.Disposable {
       }
     } catch (error) {
       const errMessage =
-        error instanceof Error ? error.message : 'Erro ao salvar expressão no XML.';
+        error instanceof Error ? error.message : vscode.l10n.t('Could not save the expression in the XML.');
       await this.panel.webview.postMessage({
         command: 'saveError',
         message: errMessage
       });
-      void vscode.window.showErrorMessage(`Falha ao salvar expressão: ${errMessage}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('Failed to save expression: {0}', errMessage));
     }
   }
 
@@ -571,7 +570,7 @@ export class ExpressionEditorPanel implements vscode.Disposable {
       .replace(/\{\{workerUri\}\}/g, workerUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   public dispose(): void {
@@ -611,7 +610,7 @@ export class JasperExpressionCustomEditorProvider implements vscode.CustomTextEd
 
     webviewPanel.webview.options = {
       enableScripts: true,
-      localResourceRoots: [webviewRoot, mediaRoot]
+      localResourceRoots: [webviewRoot, mediaRoot, webviewLocalizationRoot(this.context)]
     };
 
     await ExpressionEditorPanel.createOrShow(

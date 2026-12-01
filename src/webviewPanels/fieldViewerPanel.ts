@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -97,7 +98,7 @@ export class FieldViewerPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot]
+        localResourceRoots: [webviewRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -200,7 +201,7 @@ export class FieldViewerPanel implements vscode.Disposable {
       });
     } catch (error) {
       const errMessage = error instanceof Error ? error.message : String(error);
-      this.log(`Erro ao analisar campos do arquivo "${path.basename(this.jrxmlPath)}": ${errMessage}`);
+      this.log(vscode.l10n.t('Could not analyze fields from "{0}": {1}', path.basename(this.jrxmlPath), errMessage));
       await this.panel.webview.postMessage({
         command: 'showError',
         message: errMessage
@@ -218,7 +219,7 @@ export class FieldViewerPanel implements vscode.Disposable {
     await this.panel.webview.postMessage({
       command: 'setLoading',
       loading: true,
-      message: 'Consultando metadados JDBC no banco de dados...'
+      message: vscode.l10n.t('Reading JDBC metadata from the database...')
     });
 
     try {
@@ -227,12 +228,12 @@ export class FieldViewerPanel implements vscode.Disposable {
         await openDoc.save();
       }
 
-      this.log(`Inspecionando metadados JDBC da query de "${fileName}"...`);
+      this.log(vscode.l10n.t('Inspecting JDBC metadata for the query in "{0}"...', fileName));
       const result = await this.fieldAnalyzer.analyzeDatabase(this.jrxmlPath, openDoc);
       const validatedFields = this.renderFieldsWithValidation(result.fields, {});
 
       this.log(
-        `Introspecção JDBC concluída em ${result.executionTimeMs ?? 0}ms (${result.fields.length} campo(s) mapeado(s)).`
+        vscode.l10n.t('JDBC inspection completed in {0}ms ({1} field(s) mapped).', result.executionTimeMs ?? 0, result.fields.length)
       );
 
       await this.panel.webview.postMessage({
@@ -247,8 +248,8 @@ export class FieldViewerPanel implements vscode.Disposable {
       const errMessage =
         error instanceof Error
           ? error.message
-          : 'Falha ao inspecionar tipos da query no banco de dados.';
-      this.log(`ERRO na introspecção de "${fileName}": ${errMessage}`);
+          : vscode.l10n.t('Could not inspect query types in the database.');
+      this.log(vscode.l10n.t('ERROR inspecting "{0}": {1}', fileName, errMessage));
       if (error instanceof RunnerCliError && error.stackTraceSnippet) {
         this.outputChannel.appendLine(error.stackTraceSnippet);
       }
@@ -356,7 +357,7 @@ export class FieldViewerPanel implements vscode.Disposable {
       .replace(/\{\{styleUri\}\}/g, styleUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   private log(message: string): void {

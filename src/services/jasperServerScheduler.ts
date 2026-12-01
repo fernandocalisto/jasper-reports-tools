@@ -71,6 +71,7 @@ export interface CronValidationResult {
   valid: boolean;
   error?: string;
   suggestion?: string;
+  suggestedExpression?: string;
   nextRuns?: string[];
   description?: string;
 }
@@ -219,7 +220,7 @@ export function formatTriggerLabel(trigger: Trigger): string {
     return `Cron ${trigger.cronExpression || '0 0 6 ? * MON-FRI *'}`;
   }
   if (trigger.type === 'CALENDAR') {
-    const cal = trigger.calendarName || 'Calendário';
+    const cal = trigger.calendarName || vscode.l10n.t('Calendar');
     return trigger.cronExpression
       ? `Calendar ${cal} (${trigger.cronExpression})`
       : `Calendar ${cal}`;
@@ -318,14 +319,14 @@ function parseCronField(
 ): { parsed?: ParsedCronField; error?: string; suggestion?: string } {
   const trimmed = rawField.trim().toUpperCase();
   if (!trimmed) {
-    return { error: `Campo "${fieldName}" está vazio.` };
+    return { error: vscode.l10n.t('The "{0}" field is empty.', fieldName) };
   }
 
   if (trimmed === '?') {
     if (!allowQuestion) {
       return {
-        error: `O caractere "?" não é permitido no campo "${fieldName}".`,
-        suggestion: `Use "*" no campo "${fieldName}". "?" só é válido em Dia do Mês ou Dia da Semana.`
+        error: vscode.l10n.t('"?" is not allowed in the "{0}" field.', fieldName),
+        suggestion: vscode.l10n.t('Use "*" in "{0}". "?" is only valid in Day of Month or Day of Week.', fieldName)
       };
     }
     return {
@@ -357,7 +358,7 @@ function parseCronField(
   for (const seg of segments) {
     const cleanSeg = seg.trim();
     if (!cleanSeg) {
-      return { error: `Lista inválida no campo "${fieldName}": "${rawField}".` };
+      return { error: vscode.l10n.t('Invalid list in "{0}": "{1}".', fieldName, rawField) };
     }
 
     // Tratamento de sufixos Quartz em dia do mês / semana (ex: 15W, 6L, 2#1)
@@ -367,7 +368,7 @@ function parseCronField(
         const dayVal = Number(weekdayNearestMatch[1]);
         if (dayVal < min || dayVal > max) {
           return {
-            error: `Valor ${dayVal} fora do intervalo (${min}-${max}) em "${fieldName}".`
+            error: vscode.l10n.t('Value {0} is out of range ({1}-{2}) in "{3}".', dayVal, min, max, fieldName)
           };
         }
         values.add(dayVal);
@@ -379,7 +380,7 @@ function parseCronField(
         const dowVal = Number(nthDowMatch[1]);
         if (dowVal < min || dowVal > max) {
           return {
-            error: `Dia da semana ${dowVal} fora do intervalo (${min}-${max}) em "${fieldName}".`
+            error: vscode.l10n.t('Day of week {0} is out of range ({1}-{2}) in "{3}".', dowVal, min, max, fieldName)
           };
         }
         values.add(dowVal);
@@ -391,7 +392,7 @@ function parseCronField(
         const dowVal = Number(lastDowMatch[1]);
         if (dowVal < min || dowVal > max) {
           return {
-            error: `Valor ${dowVal}L fora do intervalo (${min}-${max}) em "${fieldName}".`
+            error: vscode.l10n.t('Value {0}L is out of range ({1}-{2}) in "{3}".', dowVal, min, max, fieldName)
           };
         }
         values.add(dowVal);
@@ -406,15 +407,15 @@ function parseCronField(
       const parts = cleanSeg.split('/');
       if (parts.length !== 2 || !parts[1]) {
         return {
-          error: `Incremento "/" inválido no campo "${fieldName}": "${cleanSeg}".`,
-          suggestion: `Use o formato início/passo, ex: "0/15" ou "*/5".`
+          error: vscode.l10n.t('Invalid "/" increment in "{0}": "{1}".', fieldName, cleanSeg),
+          suggestion: vscode.l10n.t('Use start/step format, e.g. "0/15" or "*/5".')
         };
       }
       rangePart = parts[0] || '*';
       step = Number(parts[1]);
       if (!Number.isInteger(step) || step <= 0 || step > max) {
         return {
-          error: `Passo de incremento "${parts[1]}" inválido no campo "${fieldName}" (deve ser entre 1 e ${max}).`
+          error: vscode.l10n.t('Invalid increment "{0}" in "{1}" (must be between 1 and {2}).', parts[1], fieldName, max)
         };
       }
     }
@@ -431,7 +432,7 @@ function parseCronField(
       end = Number(endStr);
       if (!Number.isInteger(start) || !Number.isInteger(end)) {
         return {
-          error: `Intervalo "${rangePart}" inválido no campo "${fieldName}".`
+          error: vscode.l10n.t('Invalid range "{0}" in "{1}".', rangePart, fieldName)
         };
       }
       // Aceita 0 como domingo em Dia da Semana (converte para 1)
@@ -445,14 +446,14 @@ function parseCronField(
       }
       if (start < min || start > max || end < min || end > max) {
         return {
-          error: `Intervalo "${rangePart}" fora dos limites permitidos (${min}-${max}) para "${fieldName}".`
+          error: vscode.l10n.t('Range "{0}" exceeds the allowed bounds ({1}-{2}) for "{3}".', rangePart, min, max, fieldName)
         };
       }
     } else {
       let single = Number(rangePart);
       if (!Number.isInteger(single)) {
         return {
-          error: `Valor "${cleanSeg}" não reconhecido no campo "${fieldName}".`
+          error: vscode.l10n.t('Value "{0}" is not recognized in "{1}".', cleanSeg, fieldName)
         };
       }
       if (fieldName === 'Dia da Semana' && single === 0) {
@@ -460,7 +461,7 @@ function parseCronField(
       }
       if (single < min || single > max) {
         return {
-          error: `Valor ${single} fora dos limites (${min}-${max}) para "${fieldName}".`
+          error: vscode.l10n.t('Value {0} is out of bounds ({1}-{2}) for "{3}".', single, min, max, fieldName)
         };
       }
       start = single;
@@ -691,8 +692,9 @@ export function validateQuartzCronExpression(
   if (!trimmed) {
     return {
       valid: false,
-      error: 'Informe uma expressão Quartz Cron.',
-      suggestion: 'Exemplo (todo dia útil às 06:00): 0 0 6 ? * MON-FRI *'
+      error: vscode.l10n.t('Enter a Quartz cron expression.'),
+      suggestion: vscode.l10n.t('Example (every weekday at 06:00): 0 0 6 ? * MON-FRI *'),
+      suggestedExpression: '0 0 6 ? * MON-FRI *'
     };
   }
 
@@ -704,16 +706,18 @@ export function validateQuartzCronExpression(
     return {
       valid: false,
       error:
-        'Expressão Cron Unix de 5 campos detectada. O Quartz Scheduler exige 6 ou 7 campos (Segundos Minutos Horas DiaMês Mês DiaSemana [Ano]).',
-      suggestion: `0 ${tokens[0]} ${tokens[1]} ${suggestedDom} ${tokens[3]} ${suggestedDow} *`
+        vscode.l10n.t('Detected a 5-field Unix cron expression. Quartz requires 6 or 7 fields (Seconds Minutes Hours DayOfMonth Month DayOfWeek [Year]).'),
+      suggestion: `0 ${tokens[0]} ${tokens[1]} ${suggestedDom} ${tokens[3]} ${suggestedDow} *`,
+      suggestedExpression: `0 ${tokens[0]} ${tokens[1]} ${suggestedDom} ${tokens[3]} ${suggestedDow} *`
     };
   }
 
   if (tokens.length < 6 || tokens.length > 7) {
     return {
       valid: false,
-      error: `A expressão Quartz Cron deve possuir 6 ou 7 campos separados por espaço (encontrados: ${tokens.length}).`,
-      suggestion: 'Formato esperado: Seg Min Hora DiaMês Mês DiaSemana [Ano] — Ex: 0 0 6 ? * MON-FRI *'
+      error: vscode.l10n.t('A Quartz cron expression must have 6 or 7 space-separated fields (found {0}).', tokens.length),
+      suggestion: vscode.l10n.t('Expected format: Sec Min Hour DayOfMonth Month DayOfWeek [Year] — e.g. 0 0 6 ? * MON-FRI *'),
+      suggestedExpression: '0 0 6 ? * MON-FRI *'
     };
   }
 
@@ -723,8 +727,9 @@ export function validateQuartzCronExpression(
   if (domRaw === '?' && dowRaw === '?') {
     return {
       valid: false,
-      error: 'No Quartz Cron, "Dia do Mês" e "Dia da Semana" não podem ser ambos "?".',
-      suggestion: `${secRaw} ${minRaw} ${hourRaw} * ${monthRaw} ?${yearRaw ? ' ' + yearRaw : ''}`
+      error: vscode.l10n.t('In Quartz cron, Day of Month and Day of Week cannot both be "?".'),
+      suggestion: `${secRaw} ${minRaw} ${hourRaw} * ${monthRaw} ?${yearRaw ? ' ' + yearRaw : ''}`,
+      suggestedExpression: `${secRaw} ${minRaw} ${hourRaw} * ${monthRaw} ?${yearRaw ? ' ' + yearRaw : ''}`
     };
   }
   if (domRaw !== '?' && dowRaw !== '?') {
@@ -735,8 +740,9 @@ export function validateQuartzCronExpression(
     return {
       valid: false,
       error:
-        'No Quartz Cron, "Dia do Mês" ou "Dia da Semana" deve ser "?" (não é permitido especificar ambos simultaneamente).',
-      suggestion: suggested
+        vscode.l10n.t('In Quartz cron, either Day of Month or Day of Week must be "?".'),
+      suggestion: suggested,
+      suggestedExpression: suggested
     };
   }
 
@@ -755,12 +761,12 @@ export function validateQuartzCronExpression(
     return { valid: false, error: hourRes.error, suggestion: hourRes.suggestion };
   }
 
-  const domRes = parseCronField(domRaw, 1, 31, 'Dia do Mês', true, true);
+  const domRes = parseCronField(domRaw, 1, 31, vscode.l10n.t('Day of Month'), true, true);
   if (domRes.error || !domRes.parsed) {
     return { valid: false, error: domRes.error, suggestion: domRes.suggestion };
   }
 
-  const monthRes = parseCronField(monthRaw, 1, 12, 'Mês', false, false, MONTH_MAP);
+  const monthRes = parseCronField(monthRaw, 1, 12, vscode.l10n.t('Month'), false, false, MONTH_MAP);
   if (monthRes.error || !monthRes.parsed) {
     return { valid: false, error: monthRes.error, suggestion: monthRes.suggestion };
   }
@@ -928,8 +934,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro em listJobs (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Erro ao listar agendamentos no JasperServer (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error in listJobs (HTTP {0}): {1}', response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not list JasperServer schedules (HTTP {0}): {1}', response.status, errDetail));
     }
 
     const rawText = await response.text();
@@ -949,7 +955,7 @@ export class JasperServerSchedulerService {
           rawItems = parsed.jobs;
         }
       } catch {
-        this.log('Resposta não-JSON recebida em listJobs.');
+        this.log(vscode.l10n.t('Received a non-JSON response in listJobs.'));
       }
     }
 
@@ -993,7 +999,7 @@ export class JasperServerSchedulerService {
     });
 
     this.jobsCache.set(cacheKey, { timestamp: Date.now(), jobs: filtered });
-    this.log(`${filtered.length} agendamento(s) carregado(s).`);
+    this.log(vscode.l10n.t('Loaded {0} schedule(s).', filtered.length));
     return filtered;
   }
 
@@ -1036,8 +1042,8 @@ export class JasperServerSchedulerService {
         return localFallback;
       }
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro em getJob(${jobId}): ${errDetail}`);
-      throw new Error(`Erro ao obter agendamento "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error in getJob({0}): {1}', jobId, errDetail));
+      throw new Error(vscode.l10n.t('Could not retrieve schedule "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const raw = await response.json();
@@ -1093,8 +1099,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao criar job "${job.name}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao criar agendamento "${job.name}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error creating job "{0}" (HTTP {1}): {2}', job.name, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not create schedule "{0}" (HTTP {1}): {2}', job.name, response.status, errDetail));
     }
 
     let createdJob: ReportJob;
@@ -1139,7 +1145,7 @@ export class JasperServerSchedulerService {
 
     this.getOrCreateProfileJobMap(profileKey).set(createdJob.id, createdJob);
     this.invalidateCache(resolvedProfile?.id);
-    this.log(`Agendamento "${createdJob.name}" (ID: ${createdJob.id}) criado com sucesso.`);
+    this.log(vscode.l10n.t('Created schedule "{0}" (ID: {1}).', createdJob.name, createdJob.id));
     return createdJob;
   }
 
@@ -1201,8 +1207,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao atualizar job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao atualizar agendamento "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error updating job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not update schedule "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const nowIso = new Date().toISOString();
@@ -1221,7 +1227,7 @@ export class JasperServerSchedulerService {
 
     this.getOrCreateProfileJobMap(profileKey).set(jobId, updatedJob);
     this.invalidateCache(resolvedProfile?.id);
-    this.log(`Agendamento "${updatedJob.name}" (ID: ${jobId}) atualizado.`);
+    this.log(vscode.l10n.t('Updated schedule "{0}" (ID: {1}).', updatedJob.name, jobId));
     return updatedJob;
   }
 
@@ -1260,8 +1266,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao deletar job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao excluir agendamento "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error deleting job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not delete schedule "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const existing = this.getOrCreateProfileJobMap(profileKey).get(jobId);
@@ -1273,7 +1279,7 @@ export class JasperServerSchedulerService {
     this.getOrCreateProfileJobMap(profileKey).delete(jobId);
     this.localExecutionsStore.delete(jobId);
     this.invalidateCache(resolvedProfile?.id);
-    this.log(`Agendamento "${jobId}" excluído com sucesso.`);
+    this.log(vscode.l10n.t('Deleted schedule "{0}".', jobId));
   }
 
   /**
@@ -1343,8 +1349,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao executar job "${jobId}" agora (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao disparar execução do job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error running job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not start job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const startIso = new Date().toISOString();
@@ -1375,7 +1381,7 @@ export class JasperServerSchedulerService {
 
     this.recordLocalExecution(jobId, execution, profileKey);
     this.invalidateCache(resolvedProfile?.id);
-    this.log(`Execução imediata iniciada para o job "${jobId}" (Execution ID: ${execution.id}).`);
+    this.log(vscode.l10n.t('Started immediate execution of job "{0}" (Execution ID: {1}).', jobId, execution.id));
     return execution;
   }
 
@@ -1414,7 +1420,7 @@ export class JasperServerSchedulerService {
         return cachedJob.triggers;
       }
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      throw new Error(`Erro ao listar triggers do job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      throw new Error(vscode.l10n.t('Could not list triggers for job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const rawText = await response.text();
@@ -1457,7 +1463,7 @@ export class JasperServerSchedulerService {
     if ((trigger.type === 'CRON' || trigger.type === 'CALENDAR') && trigger.cronExpression) {
       const validation = this.validateCronExpression(trigger.cronExpression, trigger.timezone);
       if (!validation.valid) {
-        throw new Error(validation.error || 'Expressão Quartz Cron inválida.');
+        throw new Error(validation.error || vscode.l10n.t('Invalid Quartz cron expression.'));
       }
     }
 
@@ -1480,8 +1486,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao criar trigger no job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao criar trigger para o job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error creating trigger on job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not create trigger for job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     let nextFireTime: string | undefined;
@@ -1556,7 +1562,7 @@ export class JasperServerSchedulerService {
         return local;
       }
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      throw new Error(`Erro ao obter trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
+      throw new Error(vscode.l10n.t('Could not retrieve trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
     }
 
     const raw: any = await response.json();
@@ -1582,7 +1588,7 @@ export class JasperServerSchedulerService {
     if ((effectiveType === 'CRON' || effectiveType === 'CALENDAR') && effectiveCron) {
       const validation = this.validateCronExpression(effectiveCron, effectiveTz);
       if (!validation.valid) {
-        throw new Error(validation.error || 'Expressão Quartz Cron inválida.');
+        throw new Error(validation.error || vscode.l10n.t('Invalid Quartz cron expression.'));
       }
     }
 
@@ -1604,8 +1610,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao atualizar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao atualizar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error updating trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not update trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
     }
 
     let nextFireTime = existing?.nextFireTime;
@@ -1658,8 +1664,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao deletar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao excluir trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error deleting trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not delete trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
     }
 
     this.localTriggersStore.delete(triggerId);
@@ -1710,8 +1716,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao pausar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao pausar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error pausing trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not pause trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
     }
 
     if (existing) {
@@ -1761,8 +1767,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao retomar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao retomar trigger "${triggerId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error resuming trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not resume trigger "{0}" (HTTP {1}): {2}', triggerId, response.status, errDetail));
     }
 
     if (existing) {
@@ -1831,8 +1837,8 @@ export class JasperServerSchedulerService {
         return localHistory.slice(offset, offset + limit);
       }
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro em listExecutions(${jobId}): ${errDetail}`);
-      throw new Error(`Erro ao listar execuções do job "${jobId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error in listExecutions({0}): {1}', jobId, errDetail));
+      throw new Error(vscode.l10n.t('Could not list executions of job "{0}" (HTTP {1}): {2}', jobId, response.status, errDetail));
     }
 
     const rawText = await response.text();
@@ -1906,7 +1912,7 @@ export class JasperServerSchedulerService {
         return localMatch;
       }
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      throw new Error(`Erro ao obter execução "${executionId}" (HTTP ${response.status}): ${errDetail}`);
+      throw new Error(vscode.l10n.t('Could not retrieve execution "{0}" (HTTP {1}): {2}', executionId, response.status, errDetail));
     }
 
     const raw: any = await response.json();
@@ -1959,9 +1965,9 @@ export class JasperServerSchedulerService {
 
     if (!response.ok) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao baixar output da execução "${executionId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error downloading output of execution "{0}" (HTTP {1}): {2}', executionId, response.status, errDetail));
       throw new Error(
-        `Falha ao baixar output da execução "${executionId}" (HTTP ${response.status}): ${errDetail}`
+        vscode.l10n.t('Could not download output of execution "{0}" (HTTP {1}): {2}', executionId, response.status, errDetail)
       );
     }
 
@@ -2008,8 +2014,8 @@ export class JasperServerSchedulerService {
 
     if (!response.ok && response.status !== 404) {
       const errDetail = await this.serverClient.extractErrorMessage(response);
-      this.log(`Erro ao cancelar execução "${executionId}" (HTTP ${response.status}): ${errDetail}`);
-      throw new Error(`Falha ao cancelar execução "${executionId}" (HTTP ${response.status}): ${errDetail}`);
+      this.log(vscode.l10n.t('Error canceling execution "{0}" (HTTP {1}): {2}', executionId, response.status, errDetail));
+      throw new Error(vscode.l10n.t('Could not cancel execution "{0}" (HTTP {1}): {2}', executionId, response.status, errDetail));
     }
 
     const localMatch = this.findLocalExecutionById(executionId);
@@ -2019,7 +2025,7 @@ export class JasperServerSchedulerService {
     }
 
     this.invalidateCache(resolvedProfile?.id);
-    this.log(`Execução "${executionId}" cancelada.`);
+    this.log(vscode.l10n.t('Execution "{0}" canceled.', executionId));
   }
 
   // ==========================================================================
@@ -2101,7 +2107,7 @@ export class JasperServerSchedulerService {
       }));
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      this.log(`Não foi possível inspecionar parâmetros de "${cleanUri}": ${msg}`);
+      this.log(vscode.l10n.t('Could not inspect parameters for "{0}": {1}', cleanUri, msg));
       return [];
     }
   }

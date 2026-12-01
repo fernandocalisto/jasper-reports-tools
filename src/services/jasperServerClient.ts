@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import {
@@ -169,7 +170,7 @@ export class JasperServerClient {
 
     if (!resolvedProfile) {
       throw new Error(
-        'Nenhum servidor JasperServer selecionado ou ativo. Configure ou selecione um servidor primeiro.'
+        vscode.l10n.t('No JasperServer is selected or active. Configure or select a server first.')
       );
     }
 
@@ -227,7 +228,7 @@ export class JasperServerClient {
 
       if (response.status === 401 || response.status === 403) {
         throw new Error(
-          'Autenticação recusada pelo JasperServer (HTTP 401/403). Verifique usuário, organização e senha.'
+          vscode.l10n.t('JasperServer refused authentication (HTTP 401/403). Check the user, organization, and password.')
         );
       }
 
@@ -238,13 +239,13 @@ export class JasperServerClient {
         location.toLowerCase().includes('error')
       ) {
         throw new Error(
-          'Falha de login no JasperServer: credenciais inválidas.'
+          vscode.l10n.t('Could not sign in to JasperServer: invalid credentials.')
         );
       }
 
       if (response.status >= 400) {
         throw new Error(
-          `Falha ao autenticar no JasperServer (HTTP ${response.status} ${response.statusText}). Verifique a URL Base.`
+          vscode.l10n.t('Could not authenticate to JasperServer (HTTP {0} {1}). Check the base URL.', response.status, response.statusText)
         );
       }
 
@@ -255,7 +256,7 @@ export class JasperServerClient {
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         throw new Error(
-          `Tempo limite excedido ao tentar conectar em "${baseUrl}". Verifique se o servidor está acessível.`
+          vscode.l10n.t('Timed out connecting to "{0}". Check whether the server is reachable.', baseUrl)
         );
       }
       throw error;
@@ -329,7 +330,7 @@ export class JasperServerClient {
         });
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
-          throw new Error(`Tempo limite excedido na requisição para "${baseUrl}${relativePath}".`);
+          throw new Error(vscode.l10n.t('Request to "{0}{1}" timed out.', baseUrl, relativePath));
         }
         throw error;
       } finally {
@@ -376,7 +377,7 @@ export class JasperServerClient {
 
     if (!response.ok) {
       throw new Error(
-        `Falha ao consultar /rest_v2/serverInfo (HTTP ${response.status} ${response.statusText}).`
+        vscode.l10n.t('Could not query /rest_v2/serverInfo (HTTP {0} {1}).', response.status, response.statusText)
       );
     }
 
@@ -451,7 +452,7 @@ export class JasperServerClient {
     if (!response.ok) {
       const errorDetail = await this.extractErrorMessage(response);
       throw new Error(
-        `Erro ao listar recursos em "${normalizedFolder}" (HTTP ${response.status}): ${errorDetail}`
+        vscode.l10n.t('Could not list resources in "{0}" (HTTP {1}): {2}', normalizedFolder, response.status, errorDetail)
       );
     }
 
@@ -471,7 +472,7 @@ export class JasperServerClient {
         items = [parsed.resourceLookup];
       }
     } catch {
-      throw new Error('Resposta inválida da API /rest_v2/resources (JSON esperado).');
+      throw new Error(vscode.l10n.t('Invalid response from /rest_v2/resources (expected JSON).'));
     }
 
     const resources: RepositoryResource[] = items
@@ -548,7 +549,7 @@ export class JasperServerClient {
     if (!response.ok) {
       const errorDetail = await this.extractErrorMessage(response);
       throw new Error(
-        `Erro ao baixar recurso "${uri}" (HTTP ${response.status}): ${errorDetail}`
+        vscode.l10n.t('Could not download resource "{0}" (HTTP {1}): {2}', uri, response.status, errorDetail)
       );
     }
 
@@ -670,7 +671,7 @@ export class JasperServerClient {
     if (!response.ok) {
       const errorDetail = await this.extractErrorMessage(response);
       throw new Error(
-        `Erro ao enviar recurso "${targetUri}" para o JasperServer (HTTP ${response.status}): ${errorDetail}`
+        vscode.l10n.t('Could not upload resource "{0}" to JasperServer (HTTP {1}): {2}', targetUri, response.status, errorDetail)
       );
     }
   }
@@ -699,7 +700,7 @@ export class JasperServerClient {
     if (!response.ok) {
       const errorDetail = await this.extractErrorMessage(response);
       throw new Error(
-        `Erro ao excluir recurso "${uri}" no JasperServer (HTTP ${response.status}): ${errorDetail}`
+        vscode.l10n.t('Could not delete resource "{0}" on JasperServer (HTTP {1}): {2}', uri, response.status, errorDetail)
       );
     }
   }

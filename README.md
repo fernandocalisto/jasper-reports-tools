@@ -51,6 +51,20 @@ Lightweight, professional **Visual Studio Code** extension for creating, maintai
 code --install-extension jasper-reports-tools-0.2.0.vsix
 ```
 
+## Interface language / Idioma da interface
+
+The extension follows the VS Code display language. It uses English by default
+and Brazilian Portuguese when VS Code is set to `pt-br`. Run **Configure Display
+Language** from the Command Palette and restart VS Code to switch languages.
+
+A extensão acompanha o idioma de exibição do VS Code. Selecione **Português
+(Brasil)** em **Configure Display Language** e reinicie o VS Code.
+
+Changing the interface language preserves the report locale and snippet
+expansions. Static snippet descriptions include both languages. Detailed errors
+from the Java engine, JDBC drivers, or JasperReports can still appear in the
+language of the originating component.
+
 ---
 
 ## Quick Start / Configuração Rápida

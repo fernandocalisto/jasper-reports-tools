@@ -47,10 +47,10 @@ async function promptForProfile(
 
   if (profiles.length === 0 && !includeAddOption) {
     const action = await vscode.window.showInformationMessage(
-      'Nenhuma conexão de banco de dados cadastrada.',
-      'Adicionar Conexão'
+      vscode.l10n.t('No database connections have been configured.'),
+      vscode.l10n.t('Add Connection')
     );
-    if (action === 'Adicionar Conexão') {
+    if (action === vscode.l10n.t('Add Connection')) {
       await vscode.commands.executeCommand('jasper.addConnection');
     }
     return undefined;
@@ -61,15 +61,15 @@ async function promptForProfile(
     return {
       label: `${isActive ? '$(check) ' : '$(database) '}${profile.name}`,
       description: formatConnectionSummary(profile),
-      detail: isActive ? 'Conexão Ativa' : undefined,
+      detail: isActive ? vscode.l10n.t('Active Connection') : undefined,
       profile
     };
   });
 
   if (includeAddOption) {
     items.push({
-      label: '$(add) Adicionar Nova Conexão...',
-      description: 'Criar um novo perfil de banco de dados',
+      label: vscode.l10n.t('$(add) Add New Connection...'),
+      description: vscode.l10n.t('Create a database profile'),
       alwaysShow: true,
       action: 'add'
     });
@@ -118,19 +118,19 @@ export async function executeConnectionTest(
 
     if (outputChannel) {
       outputChannel.appendLine(
-        `[Jasper] Teste de conexão "${profile.name}" bem-sucedido (${ms}ms)${dbProduct}.`
+        vscode.l10n.t('[Jasper] Connection test for "{0}" succeeded ({1}ms){2}.', profile.name, ms, dbProduct)
       );
     }
 
     return {
       success: true,
-      message: `Conexão estabelecida com sucesso! (${ms}ms)`
+      message: vscode.l10n.t('Connection established successfully! ({0}ms)', ms)
     };
   } catch (error) {
     const errMessage =
-      error instanceof Error ? error.message : 'Falha ao conectar ao banco de dados.';
+      error instanceof Error ? error.message : vscode.l10n.t('Could not connect to the database.');
     if (outputChannel) {
-      outputChannel.appendLine(`[Jasper] Erro ao testar conexão "${profile.name}": ${errMessage}`);
+      outputChannel.appendLine(vscode.l10n.t('[Jasper] Could not test connection "{0}": {1}', profile.name, errMessage));
       if (error instanceof RunnerCliError && error.stackTraceSnippet) {
         outputChannel.appendLine(error.stackTraceSnippet);
       }
@@ -153,7 +153,7 @@ export function registerConnectionCommands(
   const testCallback = async (payload: WebviewConnectionPayload): Promise<ConnectionTestResult> => {
     const tempProfile: DatabaseProfile = {
       id: payload.id || '',
-      name: payload.name || 'Teste',
+      name: payload.name || vscode.l10n.t('Test'),
       driver: payload.driver,
       host: payload.host,
       port: payload.port ?? getDefaultPort(payload.driver),
@@ -169,7 +169,7 @@ export function registerConnectionCommands(
     const result = await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: `Jasper: Testando conexão com ${tempProfile.host || tempProfile.name}...`,
+        title: vscode.l10n.t('Jasper: Testing connection to {0}...', tempProfile.host || tempProfile.name),
         cancellable: false
       },
       async () =>
@@ -186,7 +186,7 @@ export function registerConnectionCommands(
     if (result.success) {
       void vscode.window.showInformationMessage(result.message);
     } else {
-      void vscode.window.showErrorMessage(`Falha na conexão: ${result.message}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('Connection failed: {0}', result.message));
     }
 
     return result;
@@ -203,7 +203,7 @@ export function registerConnectionCommands(
       if (!profile) {
         const picked = await promptForProfile(
           connectionManager,
-          'Selecione a conexão que deseja editar'
+          vscode.l10n.t('Select the connection to edit')
         );
         if (!picked || picked === 'add') {
           return;
@@ -222,7 +222,7 @@ export function registerConnectionCommands(
       if (!profile) {
         const picked = await promptForProfile(
           connectionManager,
-          'Selecione a conexão que deseja excluir'
+          vscode.l10n.t('Select the connection to delete')
         );
         if (!picked || picked === 'add') {
           return;
@@ -231,14 +231,14 @@ export function registerConnectionCommands(
       }
 
       const confirmation = await vscode.window.showWarningMessage(
-        `Tem certeza que deseja excluir a conexão "${profile.name}"? A senha associada também será removida do SecretStorage.`,
+        vscode.l10n.t('Delete connection "{0}"? Its password will also be removed from SecretStorage.', profile.name),
         { modal: true },
-        'Excluir'
+        vscode.l10n.t('Delete')
       );
 
-      if (confirmation === 'Excluir') {
+      if (confirmation === vscode.l10n.t('Delete')) {
         await connectionManager.deleteProfile(profile.id);
-        void vscode.window.showInformationMessage(`Conexão "${profile.name}" excluída.`);
+        void vscode.window.showInformationMessage(vscode.l10n.t('Connection "{0}" deleted.', profile.name));
       }
     }
   );
@@ -251,7 +251,7 @@ export function registerConnectionCommands(
       if (!profile) {
         const picked = await promptForProfile(
           connectionManager,
-          'Selecione a conexão de banco de dados ativa para os relatórios Jasper',
+          vscode.l10n.t('Select the active database connection for Jasper reports'),
           true
         );
         if (!picked) {
@@ -266,7 +266,7 @@ export function registerConnectionCommands(
 
       await connectionManager.setActiveProfile(profile.id);
       void vscode.window.showInformationMessage(
-        `Conexão ativa definida para: ${profile.name}`
+        vscode.l10n.t('Active connection set to: {0}', profile.name)
       );
     }
   );
@@ -278,7 +278,7 @@ export function registerConnectionCommands(
       if (!profile) {
         const picked = await promptForProfile(
           connectionManager,
-          'Selecione a conexão que deseja testar'
+          vscode.l10n.t('Select the connection to test')
         );
         if (!picked || picked === 'add') {
           return;
@@ -290,7 +290,7 @@ export function registerConnectionCommands(
       const result = await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: `Jasper: Testando conexão "${targetProfile.name}"...`,
+          title: vscode.l10n.t('Jasper: Testing connection "{0}"...', targetProfile.name),
           cancellable: false
         },
         async () =>
@@ -310,7 +310,7 @@ export function registerConnectionCommands(
         );
       } else {
         void vscode.window.showErrorMessage(
-          `[${targetProfile.name}] Falha na conexão: ${result.message}`
+          vscode.l10n.t('[{0}] Connection failed: {1}', targetProfile.name, result.message)
         );
       }
     }

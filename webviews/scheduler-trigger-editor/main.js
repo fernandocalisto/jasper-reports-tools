@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   function toLocalDatetimeInputValue(isoString) {
     var d = isoString ? new Date(isoString) : new Date();
     if (isNaN(d.getTime())) {
@@ -111,7 +112,7 @@
         var titleEl = document.createElement('div');
         titleEl.className = 'cron-next-runs-title';
         titleEl.textContent =
-          '✓ Expressão Quartz Cron válida — Próximas 5 execuções (' +
+          t('✓ Valid Quartz cron expression — Next 5 runs (') +
           (timezoneSelect ? timezoneSelect.value : 'America/Sao_Paulo') +
           '):';
         cronValidationBox.appendChild(titleEl);
@@ -134,25 +135,27 @@
 
         var errEl = document.createElement('div');
         errEl.className = 'cron-error-text';
-        errEl.textContent = '✗ ' + (res.error || 'Expressão Quartz Cron inválida.');
+        errEl.textContent = '✗ ' + (res.error || t('Invalid Quartz cron expression.'));
         cronValidationBox.appendChild(errEl);
 
-        if (res.suggestion) {
+        if (res.suggestion || res.suggestedExpression) {
           var sugRow = document.createElement('div');
           sugRow.className = 'cron-suggestion-row';
           var sugSpan = document.createElement('span');
-          sugSpan.textContent = 'Sugestão: ' + res.suggestion;
+          sugSpan.textContent = t('Suggestion: ') + (res.suggestion || res.suggestedExpression);
           sugRow.appendChild(sugSpan);
 
-          var applyBtn = document.createElement('button');
-          applyBtn.type = 'button';
-          applyBtn.className = 'btn btn-secondary btn-sm';
-          applyBtn.textContent = 'Aplicar Sugestão';
-          applyBtn.addEventListener('click', function () {
-            cronExprInput.value = res.suggestion.replace(/^.*Ex:\s*/i, '').trim();
-            requestCronValidation();
-          });
-          sugRow.appendChild(applyBtn);
+          if (res.suggestedExpression) {
+            var applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'btn btn-secondary btn-sm';
+            applyBtn.textContent = t('Apply Suggestion');
+            applyBtn.addEventListener('click', function () {
+              cronExprInput.value = res.suggestedExpression;
+              requestCronValidation();
+            });
+            sugRow.appendChild(applyBtn);
+          }
           cronValidationBox.appendChild(sugRow);
         }
       }
@@ -163,7 +166,7 @@
       onSaveCallback = onSave;
 
       if (modalTitle) {
-        modalTitle.textContent = trigger ? 'Editar Trigger' : 'Adicionar Trigger';
+        modalTitle.textContent = trigger ? t('Edit Trigger') : t('Add Trigger');
       }
 
       var tz = (trigger && trigger.timezone) || defaultTimezone || 'America/Sao_Paulo';

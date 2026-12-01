@@ -29,13 +29,13 @@ export interface SchedulerClipboardJobPayload {
 function getTriggerStateDisplay(state: Trigger['state']): string {
   switch (state) {
     case 'NORMAL':
-      return 'Ativo';
+      return vscode.l10n.t('Active');
     case 'PAUSED':
-      return 'Pausado';
+      return vscode.l10n.t('Paused');
     case 'COMPLETE':
-      return 'Concluído';
+      return vscode.l10n.t('Completed');
     case 'ERROR':
-      return 'Erro';
+      return vscode.l10n.t('Error');
     case 'BLOCKED':
       return 'Bloqueado';
     default:
@@ -93,10 +93,10 @@ export class SchedulerTreeItem extends vscode.TreeItem {
     } else if (kind === 'execution' && execution) {
       const formattedStart = formatTimestampInTimezone(execution.startTime, DEFAULT_TIMEZONE);
       const symbol = getExecutionStatusSymbol(execution.status);
-      rawLabel = `Última execução: ${formattedStart} ${symbol}`;
+      rawLabel = vscode.l10n.t('Last run: {0} {1}', formattedStart, symbol);
       defaultCollapsible = vscode.TreeItemCollapsibleState.None;
     } else if (kind === 'createAction') {
-      rawLabel = '[Criar Novo Agendamento...]';
+      rawLabel = vscode.l10n.t('[Create New Schedule...]');
       defaultCollapsible = vscode.TreeItemCollapsibleState.None;
     }
 
@@ -121,8 +121,8 @@ export class SchedulerTreeItem extends vscode.TreeItem {
 
       const md = new vscode.MarkdownString(undefined, true);
       md.appendMarkdown(`**Agendamentos (Schedules) — ${profile.name}**\n\n`);
-      md.appendMarkdown(`- **Servidor:** \`${profile.baseUrl}\`\n`);
-      md.appendMarkdown(`- Expanda para listar os jobs agendados no JasperServer.\n`);
+      md.appendMarkdown(vscode.l10n.t('- **Server:** `{0}`\n', profile.baseUrl));
+      md.appendMarkdown(vscode.l10n.t('- Expand to list scheduled jobs on JasperServer.\n'));
       this.tooltip = md;
     } else if (kind === 'job' && job) {
       this.id = `scheduleJob:${profile.id}:${job.id}`;
@@ -138,14 +138,14 @@ export class SchedulerTreeItem extends vscode.TreeItem {
         md.appendMarkdown(`**Job: ${job.name}** (#${job.id})\n\n`);
       }
       md.appendMarkdown(`- **Report Unit:** \`${job.reportUnitUri}\`\n`);
-      md.appendMarkdown(`- **Formato de Saída:** \`${job.outputFormat}\`\n`);
+      md.appendMarkdown(vscode.l10n.t('- **Output Format:** `{0}`\n', job.outputFormat));
       if (job.description) {
-        md.appendMarkdown(`- **Descrição:** ${job.description}\n`);
+        md.appendMarkdown(vscode.l10n.t('- **Description:** {0}\n', job.description));
       }
       md.appendMarkdown(`- **Triggers:** ${job.triggers.length}\n`);
-      md.appendMarkdown(`- **Parâmetros:** ${job.parameters.length}\n`);
+      md.appendMarkdown(vscode.l10n.t('- **Parameters:** {0}\n', job.parameters.length));
       md.appendMarkdown(
-        `- **Atualizado em:** ${formatTimestampInTimezone(job.updatedAt, DEFAULT_TIMEZONE)} (${DEFAULT_TIMEZONE})\n`
+        vscode.l10n.t('- **Updated:** {0} ({1})\n', formatTimestampInTimezone(job.updatedAt, DEFAULT_TIMEZONE), DEFAULT_TIMEZONE)
       );
       this.tooltip = md;
     } else if (kind === 'trigger' && trigger) {
@@ -154,7 +154,7 @@ export class SchedulerTreeItem extends vscode.TreeItem {
       const nextRunFormatted = trigger.nextFireTime
         ? formatTimestampInTimezone(trigger.nextFireTime, tz)
         : undefined;
-      this.description = nextRunFormatted ? `Próx: ${nextRunFormatted} (${tz})` : tz;
+      this.description = nextRunFormatted ? vscode.l10n.t('Next: {0} ({1})', nextRunFormatted, tz) : tz;
       this.contextValue = `scheduleTrigger;state=${trigger.state}`;
 
       if (trigger.state === 'NORMAL') {
@@ -174,23 +174,23 @@ export class SchedulerTreeItem extends vscode.TreeItem {
       md.appendMarkdown(`**Trigger #${trigger.id}** (${trigger.type})\n\n`);
       md.appendMarkdown(`- **Estado:** \`${trigger.state}\` (${getTriggerStateDisplay(trigger.state)})\n`);
       if (trigger.cronExpression) {
-        md.appendMarkdown(`- **Expressão Cron:** \`${trigger.cronExpression}\`\n`);
+        md.appendMarkdown(vscode.l10n.t('- **Cron Expression:** `{0}`\n', trigger.cronExpression));
       }
       if (trigger.calendarName) {
-        md.appendMarkdown(`- **Calendário:** \`${trigger.calendarName}\`\n`);
+        md.appendMarkdown(vscode.l10n.t('- **Calendar:** `{0}`\n', trigger.calendarName));
       }
       if (trigger.repeatInterval !== undefined) {
-        md.appendMarkdown(`- **Intervalo:** ${trigger.repeatInterval} ms\n`);
+        md.appendMarkdown(vscode.l10n.t('- **Interval:** {0} ms\n', trigger.repeatInterval));
       }
       md.appendMarkdown(`- **Timezone:** \`${tz}\`\n`);
       md.appendMarkdown(
-        `- **Início:** ${formatTimestampInTimezone(trigger.startTime, tz)}\n`
+        vscode.l10n.t('- **Start:** {0}\n', formatTimestampInTimezone(trigger.startTime, tz))
       );
       if (trigger.endTime) {
-        md.appendMarkdown(`- **Fim:** ${formatTimestampInTimezone(trigger.endTime, tz)}\n`);
+        md.appendMarkdown(vscode.l10n.t('- **End:** {0}\n', formatTimestampInTimezone(trigger.endTime, tz)));
       }
       if (nextRunFormatted) {
-        md.appendMarkdown(`- **Próxima Execução:** ${nextRunFormatted}\n`);
+        md.appendMarkdown(vscode.l10n.t('- **Next Run:** {0}\n', nextRunFormatted));
       }
       this.tooltip = md;
     } else if (kind === 'execution' && execution) {
@@ -212,30 +212,30 @@ export class SchedulerTreeItem extends vscode.TreeItem {
       }
 
       const md = new vscode.MarkdownString(undefined, true);
-      md.appendMarkdown(`**Execução #${execution.id}** — \`${execution.status}\`\n\n`);
+      md.appendMarkdown(vscode.l10n.t('**Execution #{0}** — `{1}`\n\n', execution.id, execution.status));
       md.appendMarkdown(
-        `- **Início:** ${formatTimestampInTimezone(execution.startTime, DEFAULT_TIMEZONE)} (${DEFAULT_TIMEZONE})\n`
+        vscode.l10n.t('- **Start:** {0} ({1})\n', formatTimestampInTimezone(execution.startTime, DEFAULT_TIMEZONE), DEFAULT_TIMEZONE)
       );
       if (execution.endTime) {
         md.appendMarkdown(
-          `- **Fim:** ${formatTimestampInTimezone(execution.endTime, DEFAULT_TIMEZONE)}${duration ? ` (${duration})` : ''}\n`
+          vscode.l10n.t('- **End:** {0}{1}\n', formatTimestampInTimezone(execution.endTime, DEFAULT_TIMEZONE), duration ? ` (${duration})` : '')
         );
       }
       if (execution.outputResource) {
         md.appendMarkdown(`- **Output:** \`${execution.outputResource.uri}\`\n`);
       }
       if (execution.errorMessage) {
-        md.appendMarkdown(`\n**Erro:**\n\`\`\`\n${execution.errorMessage}\n\`\`\`\n`);
+        md.appendMarkdown(vscode.l10n.t('\n**Error:**\n```\n{0}\n```\n', execution.errorMessage));
       }
       this.tooltip = md;
     } else if (kind === 'createAction') {
       this.id = `scheduleCreateAction:${profile.id}`;
       this.contextValue = 'scheduleCreateAction';
       this.iconPath = new vscode.ThemeIcon('add', new vscode.ThemeColor('charts.green'));
-      this.tooltip = 'Criar um novo agendamento de relatório no JasperServer (Ctrl+N)';
+      this.tooltip = vscode.l10n.t('Create a report schedule on JasperServer (Ctrl+N)');
       this.command = {
         command: 'jasper.createScheduleJob',
-        title: 'Criar Novo Agendamento',
+        title: vscode.l10n.t('Create New Schedule'),
         arguments: [this]
       };
     }
@@ -368,9 +368,9 @@ export class SchedulerTreeProvider
     const quickPick = vscode.window.createQuickPick<
       vscode.QuickPickItem & { job?: ReportJob; profileId?: string }
     >();
-    quickPick.title = 'Buscar Agendamentos no JasperServer (Client-Side)';
+    quickPick.title = vscode.l10n.t('Search JasperServer Schedules (Client-Side)');
     quickPick.placeholder =
-      'Digite o nome do job, Report Unit, formato ou expressão Cron — ESC para limpar';
+      vscode.l10n.t('Enter a job name, report unit, format, or cron expression — press Esc to clear');
     quickPick.matchOnDescription = true;
     quickPick.matchOnDetail = true;
     quickPick.value = this.activeSearchQuery;
@@ -388,7 +388,7 @@ export class SchedulerTreeProvider
               detail:
                 job.triggers.length > 0
                   ? job.triggers.map((t) => formatTriggerLabel(t)).join(' | ')
-                  : job.description || 'Sem triggers configurados',
+                  : job.description || vscode.l10n.t('No triggers configured'),
               alwaysShow: true,
               job,
               profileId
@@ -400,8 +400,8 @@ export class SchedulerTreeProvider
       if (items.length === 0) {
         quickPick.items = [
           {
-            label: '$(info) Nenhum agendamento correspondente em memória',
-            description: 'Expanda a pasta "Schedules" para carregar os agendamentos do servidor',
+            label: vscode.l10n.t('$(info) No matching schedules loaded'),
+            description: vscode.l10n.t('Expand the "Schedules" folder to load schedules from the server'),
             alwaysShow: true
           }
         ];
@@ -475,7 +475,7 @@ export class SchedulerTreeProvider
     const targetItem = item ?? this.treeView?.selection[0];
     if (!targetItem || targetItem.kind !== 'job' || !targetItem.job) {
       void vscode.window.showWarningMessage(
-        'Selecione um Agendamento (Job) na árvore para copiar.'
+        vscode.l10n.t('Select a schedule (job) in the tree to copy.')
       );
       return;
     }
@@ -497,7 +497,7 @@ export class SchedulerTreeProvider
     this.lastCopiedJobPayload = payload;
     await vscode.env.clipboard.writeText(JSON.stringify(payload));
     vscode.window.setStatusBarMessage(
-      `$(copy) Agendamento "${job.name}" copiado (use Ctrl+V em Agendamentos para duplicar).`,
+      vscode.l10n.t('$(copy) Schedule "{0}" copied (press Ctrl+V in Schedules to duplicate it).', job.name),
       4000
     );
   }
@@ -520,7 +520,7 @@ export class SchedulerTreeProvider
 
     if (!payload) {
       void vscode.window.showWarningMessage(
-        'Nenhum agendamento copiado na área de transferência para duplicar.'
+        vscode.l10n.t('There is no copied schedule to duplicate.')
       );
       return undefined;
     }
@@ -532,7 +532,7 @@ export class SchedulerTreeProvider
 
     if (!profile) {
       void vscode.window.showWarningMessage(
-        'Nenhum servidor JasperServer ativo para colar o agendamento.'
+        vscode.l10n.t('There is no active JasperServer to paste the schedule to.')
       );
       return undefined;
     }
@@ -567,7 +567,7 @@ export class SchedulerTreeProvider
 
     this.refresh(undefined, true);
     void vscode.window.showInformationMessage(
-      `Agendamento "${created.name}" duplicado com sucesso!`
+      vscode.l10n.t('Schedule "{0}" duplicated successfully!', created.name)
     );
     return created;
   }
@@ -646,14 +646,14 @@ export class SchedulerTreeProvider
           this.jobsByServerCache.set(profile.id, jobs);
         } catch (error) {
           const errMessage =
-            error instanceof Error ? error.message : 'Falha ao carregar agendamentos.';
+            error instanceof Error ? error.message : vscode.l10n.t('Could not load schedules.');
           if (this.outputChannel) {
             this.outputChannel.appendLine(
-              `[JasperServer Scheduler] Erro ao listar jobs em "${profile.name}": ${errMessage}`
+              vscode.l10n.t('[JasperServer Scheduler] Could not list jobs on "{0}": {1}', profile.name, errMessage)
             );
           }
           void vscode.window.showErrorMessage(
-            `[${profile.name}] Erro ao carregar agendamentos: ${errMessage}`
+            vscode.l10n.t('[{0}] Could not load schedules: {1}', profile.name, errMessage)
           );
           jobs = [];
         }

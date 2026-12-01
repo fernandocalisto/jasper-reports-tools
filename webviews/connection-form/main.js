@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   const form = document.getElementById('connectionForm');
@@ -62,7 +63,7 @@
       }
       lastDefaultPort = defaultPort;
     } else {
-      portInput.placeholder = 'Porta';
+      portInput.placeholder = t('Port');
     }
   }
 
@@ -87,19 +88,19 @@
 
   function validateForm(payload, isSave) {
     if (isSave && !payload.name) {
-      showStatus('Informe o Nome da Conexão.', 'error');
+      showStatus(t('Enter the connection name.'), 'error');
       nameInput.focus();
       return false;
     }
 
     if (payload.driver === 'custom') {
       if (!payload.customDriverPath) {
-        showStatus('Selecione o arquivo .jar para o driver personalizado.', 'error');
+        showStatus(t('Select the custom driver .jar file.'), 'error');
         customDriverPathInput.focus();
         return false;
       }
       if (!payload.customDriverClass) {
-        showStatus('Informe o nome da classe do driver JDBC personalizado.', 'error');
+        showStatus(t('Enter the custom JDBC driver class name.'), 'error');
         customDriverClassInput.focus();
         return false;
       }
@@ -107,24 +108,24 @@
 
     if (!payload.jdbcUrl) {
       if (!payload.host) {
-        showStatus('Informe o Host do banco de dados.', 'error');
+        showStatus(t('Enter the database host.'), 'error');
         hostInput.focus();
         return false;
       }
       if (!payload.port || payload.port < 1 || payload.port > 65535) {
-        showStatus('Informe uma Porta válida (1 a 65535).', 'error');
+        showStatus(t('Enter a valid port (1 to 65535).'), 'error');
         portInput.focus();
         return false;
       }
       if (!payload.database) {
-        showStatus('Informe o nome do Database / Service Name.', 'error');
+        showStatus(t('Enter the database or service name.'), 'error');
         databaseInput.focus();
         return false;
       }
     }
 
     if (!payload.user) {
-      showStatus('Informe o Usuário de acesso ao banco.', 'error');
+      showStatus(t('Enter the database user.'), 'error');
       userInput.focus();
       return false;
     }
@@ -149,7 +150,7 @@
       return;
     }
 
-    showStatus('Testando conexão com o banco de dados...', 'info');
+    showStatus(t('Testing the database connection...'), 'info');
     testConnectionBtn.disabled = true;
 
     vscode.postMessage({
@@ -186,7 +187,7 @@
         testConnectionBtn.disabled = false;
 
         if (profile) {
-          formTitle.textContent = 'Editar Conexão: ' + profile.name;
+          formTitle.textContent = t('Edit Connection: ') + profile.name;
           profileIdInput.value = profile.id || '';
           nameInput.value = profile.name || '';
           driverSelect.value = profile.driver || 'postgres';
@@ -200,16 +201,16 @@
           passwordInput.value = message.password || '';
 
           if (message.hasSavedPassword && !message.password) {
-            passwordInput.placeholder = '•••••••• (Deixe em branco para manter a senha atual)';
-            passwordHint.textContent = 'Senha já salva no SecretStorage. Preencha apenas se desejar alterá-la.';
+            passwordInput.placeholder = t('•••••••• (Leave blank to keep the current password)');
+            passwordHint.textContent = t('The password is saved in SecretStorage. Fill in this field to change it.');
           } else {
-            passwordInput.placeholder = 'Digite a senha do banco';
-            passwordHint.textContent = 'Armazenada com criptografia via VS Code SecretStorage.';
+            passwordInput.placeholder = t('Enter the database password');
+            passwordHint.textContent = t('Stored with encryption through VS Code SecretStorage.');
           }
 
           updateDriverUI(driverSelect.value, true);
         } else {
-          formTitle.textContent = 'Nova Conexão de Banco de Dados';
+          formTitle.textContent = t('New Database Connection');
           profileIdInput.value = '';
           nameInput.value = '';
           driverSelect.value = 'postgres';
@@ -221,8 +222,8 @@
           customDriverPathInput.value = '';
           customDriverClassInput.value = '';
           jdbcUrlInput.value = '';
-          passwordInput.placeholder = 'Digite a senha do banco';
-          passwordHint.textContent = 'Armazenada com criptografia via VS Code SecretStorage.';
+          passwordInput.placeholder = t('Enter the database password');
+          passwordHint.textContent = t('Stored with encryption through VS Code SecretStorage.');
 
           updateDriverUI('postgres', true);
         }
@@ -244,7 +245,7 @@
 
       case 'saveError': {
         saveConnectionBtn.disabled = false;
-        showStatus(message.message || 'Erro ao salvar a conexão.', 'error');
+        showStatus(message.message || t('Could not save the connection.'), 'error');
         break;
       }
     }

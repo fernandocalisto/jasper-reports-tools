@@ -153,7 +153,7 @@ export class ConnectionManager implements vscode.Disposable {
   public async setActiveProfile(id: string): Promise<void> {
     const profile = this.getProfileById(id);
     if (!profile) {
-      throw new Error(`Perfil de conexão não encontrado (ID: ${id}).`);
+      throw new Error(vscode.l10n.t('Connection profile not found (ID: {0}).', id));
     }
     await this.updateActiveProfileState(id);
     this._onDidChangeConnections.fire();

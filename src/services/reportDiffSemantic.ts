@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 export type DiffCategory =
   | 'structure'
   | 'attributes'
@@ -781,12 +782,12 @@ export function diffSqlQueries(sqlA: string, sqlB: string): SemanticSqlDiffResul
     }
   }
 
-  let summary = 'Queries SQL idênticas';
+  let summary = vscode.l10n.t('Identical SQL queries');
   if (semanticallyEqual && !textuallyEqual) {
-    summary = 'Queries SQL semanticamente equivalentes (apenas formatação/aliases/ordem WHERE)';
+    summary = vscode.l10n.t('Semantically equivalent SQL queries (formatting, aliases, or WHERE order only)');
   } else if (!semanticallyEqual) {
     const affected = clauseDiffs.map((c) => c.clause).join(', ');
-    summary = `Mudança semântica na query SQL (${affected})`;
+    summary = vscode.l10n.t('Semantic change in the SQL query ({0})', affected);
   }
 
   return {
@@ -1067,9 +1068,9 @@ export function diffJasperExpressions(
   const addedReferences = Array.from(refsB).filter((r) => !refsA.has(r));
   const removedReferences = Array.from(refsA).filter((r) => !refsB.has(r));
 
-  let summary = 'Expressões idênticas';
+  let summary = vscode.l10n.t('Identical expressions');
   if (semanticallyEqual && !textuallyEqual) {
-    summary = 'Expressões semanticamente equivalentes';
+    summary = vscode.l10n.t('Semantically equivalent expressions');
   } else if (!semanticallyEqual) {
     const details: string[] = [];
     if (addedReferences.length > 0) {
@@ -1080,8 +1081,8 @@ export function diffJasperExpressions(
     }
     summary =
       details.length > 0
-        ? `Expressão alterada (${details.join(' ')})`
-        : 'Expressão modificada';
+        ? vscode.l10n.t('Expression changed ({0})', details.join(' '))
+        : vscode.l10n.t('Expression modified');
   }
 
   return {

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -118,7 +119,7 @@ export class PreviewPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [mediaRoot, previewRoot, tempRoot]
+        localResourceRoots: [mediaRoot, previewRoot, tempRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -231,7 +232,7 @@ export class PreviewPanel implements vscode.Disposable {
       return this.parameterValidator.getCachedMetadata(this.jrxmlPath, targetDoc);
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error);
-      this.log(`Aviso ao inspecionar metadados XML de "${path.basename(this.jrxmlPath)}": ${errMsg}`);
+      this.log(vscode.l10n.t('Warning inspecting XML metadata for "{0}": {1}', path.basename(this.jrxmlPath), errMsg));
       return { parameters: [], fields: [], variables: [] };
     }
   }
@@ -469,9 +470,9 @@ export class PreviewPanel implements vscode.Disposable {
         : undefined;
 
       this.log(
-        `Gerando preview PDF para "${fileName}" ` +
-          `[Conexão: ${activeProfile ? activeProfile.name : 'Modo Mock'}, ` +
-          `Parâmetros: ${JSON.stringify(params)}]`
+        vscode.l10n.t('Generating a PDF preview of "{0}" ', fileName) +
+          vscode.l10n.t('[Connection: {0}, ', activeProfile ? activeProfile.name : vscode.l10n.t('Mock Mode')) +
+          vscode.l10n.t('Parameters: {0}]', JSON.stringify(params))
       );
 
       const response = await this.runnerService.fillAndExport({
@@ -485,7 +486,7 @@ export class PreviewPanel implements vscode.Disposable {
 
       const resolvedOutput = response.outputFile || tempPdfPath;
       if (!fs.existsSync(resolvedOutput)) {
-        throw new Error(`O arquivo PDF temporário não foi encontrado em "${resolvedOutput}".`);
+        throw new Error(vscode.l10n.t('The temporary PDF file was not found at "{0}".', resolvedOutput));
       }
 
       this.lastGeneratedPdfPath = resolvedOutput;
@@ -496,7 +497,7 @@ export class PreviewPanel implements vscode.Disposable {
         .toString();
 
       this.log(
-        `Preview de "${fileName}" gerado com sucesso em ${response.executionTimeMs}ms (${response.pages ?? 0} página(s)).`
+        vscode.l10n.t('Generated preview of "{0}" in {1}ms ({2} page(s)).', fileName, response.executionTimeMs, response.pages ?? 0)
       );
 
       await this.panel.webview.postMessage({
@@ -511,11 +512,11 @@ export class PreviewPanel implements vscode.Disposable {
       const errMessage =
         error instanceof Error
           ? error.message
-          : 'Erro inesperado ao gerar visualização do relatório.';
+          : vscode.l10n.t('An unexpected error occurred while generating the report preview.');
       const errorType =
         error instanceof RunnerCliError ? error.errorType : 'PREVIEW_ERROR';
 
-      this.log(`ERRO no preview de "${fileName}" [${errorType}]: ${errMessage}`);
+      this.log(vscode.l10n.t('Preview ERROR for "{0}" [{1}]: {2}', fileName, errorType, errMessage));
       if (error instanceof RunnerCliError && error.stackTraceSnippet) {
         this.outputChannel.appendLine(error.stackTraceSnippet);
       }
@@ -538,8 +539,8 @@ export class PreviewPanel implements vscode.Disposable {
 
     const saveUri = await vscode.window.showSaveDialog({
       defaultUri,
-      saveLabel: 'Exportar PDF',
-      title: 'Salvar Relatório em PDF',
+      saveLabel: vscode.l10n.t('Export PDF'),
+      title: vscode.l10n.t('Save Report as PDF'),
       filters: {
         'Documento PDF': ['pdf']
       }
@@ -581,23 +582,23 @@ export class PreviewPanel implements vscode.Disposable {
         }
       );
 
-      this.log(`PDF exportado com sucesso para: ${targetPath}`);
+      this.log(vscode.l10n.t('PDF exported to: {0}', targetPath));
       void vscode.window.showInformationMessage(
-        `PDF exportado com sucesso: ${path.basename(targetPath)}`
+        vscode.l10n.t('PDF exported successfully: {0}', path.basename(targetPath))
       );
     } catch (error) {
       const errMessage =
-        error instanceof Error ? error.message : 'Falha ao exportar o PDF.';
-      this.log(`ERRO ao exportar PDF de "${fileName}": ${errMessage}`);
+        error instanceof Error ? error.message : vscode.l10n.t('Could not export the PDF.');
+      this.log(vscode.l10n.t('PDF export ERROR for "{0}": {1}', fileName, errMessage));
       if (error instanceof RunnerCliError && error.stackTraceSnippet) {
         this.outputChannel.appendLine(error.stackTraceSnippet);
       }
 
       const action = await vscode.window.showErrorMessage(
-        `Falha ao exportar PDF: ${errMessage}`,
-        'Ver Log'
+        vscode.l10n.t('PDF export failed: {0}', errMessage),
+        vscode.l10n.t('View Log')
       );
-      if (action === 'Ver Log') {
+      if (action === vscode.l10n.t('View Log')) {
         this.outputChannel.show(true);
       }
     }
@@ -611,8 +612,8 @@ export class PreviewPanel implements vscode.Disposable {
 
     const saveUri = await vscode.window.showSaveDialog({
       defaultUri,
-      saveLabel: 'Exportar .jasper',
-      title: 'Exportar Relatório Compilado (.jasper)',
+      saveLabel: vscode.l10n.t('Export .jasper'),
+      title: vscode.l10n.t('Export Compiled Report (.jasper)'),
       filters: {
         'Relatório Compilado Jasper': ['jasper']
       }
@@ -641,24 +642,24 @@ export class PreviewPanel implements vscode.Disposable {
       );
 
       this.log(
-        `Binário .jasper exportado em ${response.executionTimeMs}ms -> ${targetPath}`
+        vscode.l10n.t('Exported .jasper binary in {0}ms -> {1}', response.executionTimeMs, targetPath)
       );
       void vscode.window.showInformationMessage(
-        `Arquivo .jasper exportado com sucesso! (${response.executionTimeMs}ms) → ${path.basename(targetPath)}`
+        vscode.l10n.t('.jasper file exported successfully! ({0}ms) → {1}', response.executionTimeMs, path.basename(targetPath))
       );
     } catch (error) {
       const errMessage =
-        error instanceof Error ? error.message : 'Falha ao exportar o arquivo .jasper.';
-      this.log(`ERRO ao exportar .jasper de "${fileName}": ${errMessage}`);
+        error instanceof Error ? error.message : vscode.l10n.t('Could not export the .jasper file.');
+      this.log(vscode.l10n.t('.jasper export ERROR for "{0}": {1}', fileName, errMessage));
       if (error instanceof RunnerCliError && error.stackTraceSnippet) {
         this.outputChannel.appendLine(error.stackTraceSnippet);
       }
 
       const action = await vscode.window.showErrorMessage(
-        `Falha ao exportar .jasper: ${errMessage}`,
-        'Ver Log'
+        vscode.l10n.t('.jasper export failed: {0}', errMessage),
+        vscode.l10n.t('View Log')
       );
-      if (action === 'Ver Log') {
+      if (action === vscode.l10n.t('View Log')) {
         this.outputChannel.show(true);
       }
     }
@@ -701,7 +702,7 @@ export class PreviewPanel implements vscode.Disposable {
       .replace(/\{\{pdfJsUri\}\}/g, pdfJsUri.toString())
       .replace(/\{\{pdfWorkerUri\}\}/g, pdfWorkerUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   private log(message: string): void {

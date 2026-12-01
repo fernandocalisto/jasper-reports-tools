@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   // Snippets padrão caso ainda não tenham chegado do host
@@ -207,7 +208,7 @@
 
   function populateOccurrencesDropdown(allOccurrences, activeId) {
     if (!Array.isArray(allOccurrences) || allOccurrences.length === 0) {
-      selExpressionSwitch.innerHTML = '<option value="">Expressão Atual</option>';
+      selExpressionSwitch.replaceChildren(new Option(t('Current Expression'), ''));
       return;
     }
     selExpressionSwitch.innerHTML = allOccurrences
@@ -263,7 +264,7 @@
     }
 
     selCommonFunctions.innerHTML =
-      '<option value="">+ Inserir função / utilitário...</option>' +
+      '<option value="">' + escapeHtml(t('+ Insert function or utility...')) + '</option>' +
       commonItems
         .map(
           (item) =>
@@ -293,39 +294,38 @@
 
     if (errorCount > 0) {
       validationSummaryBadge.className = 'status-error';
-      validationSummaryBadge.textContent = `\u2716 ${errorCount} erro(s)${
-        warnCount > 0 ? `, ${warnCount} aviso(s)` : ''
-      }`;
-      diagCountPill.textContent = `${diags.length} problema(s)`;
+      validationSummaryBadge.textContent = t('✖ {0} error(s){1}', errorCount, warnCount > 0 ? t(', {0} warning(s)', warnCount) : '');
+      diagCountPill.textContent = diags.length === 1 ? t('1 problem') : t('{0} problems', diags.length);
       diagCountPill.className = 'count-pill pill-error';
     } else if (warnCount > 0) {
       validationSummaryBadge.className = 'status-warn';
-      validationSummaryBadge.textContent = `\u26A0 ${warnCount} aviso(s)`;
-      diagCountPill.textContent = `${warnCount} aviso(s)`;
+      validationSummaryBadge.textContent = t('⚠ {0} warning(s)', warnCount);
+      diagCountPill.textContent = t('{0} warning(s)', warnCount);
       diagCountPill.className = 'count-pill pill-warn';
     } else {
       validationSummaryBadge.className = 'status-valid';
-      validationSummaryBadge.textContent = '\u2713 Expressão válida';
-      diagCountPill.textContent = '0 problemas';
+      validationSummaryBadge.textContent = t('✓ Valid expression');
+      diagCountPill.textContent = t('0 problems');
       diagCountPill.className = 'count-pill pill-ok';
     }
 
     if (diags.length === 0) {
       diagnosticsList.innerHTML =
-        '<div class="empty-ok">&#10003; Nenhum erro de sintaxe, referência quebrada ou incompatibilidade de tipo.</div>';
+        '<div class="empty-ok">&#10003; ' +
+        escapeHtml(t('No syntax errors, unresolved references, or type mismatches.')) + '</div>';
       return;
     }
 
     diagnosticsList.innerHTML = diags
       .map((d, idx) => {
         const sevCls = d.severity === 'error' ? 'diag-error' : 'diag-warn';
-        const sevLabel = d.severity === 'error' ? 'ERRO' : 'AVISO';
+        const sevLabel = d.severity === 'error' ? t('ERROR') : t('WARNING');
         const fixBtn =
           d.replacement && d.replacement.target && d.replacement.value
             ? `<button type="button" class="btn-quickfix" data-target="${escapeHtml(
                 d.replacement.target
-              )}" data-value="${escapeHtml(d.replacement.value)}">Substituir por ${escapeHtml(
-                d.replacement.value
+              )}" data-value="${escapeHtml(d.replacement.value)}">${escapeHtml(
+                t('Replace with {0}', d.replacement.value)
               )}</button>`
             : '';
 
@@ -333,7 +333,7 @@
           d.startColumn || 1
         }" data-idx="${idx}">
           <div class="diag-top">
-            <span class="diag-badge">${sevLabel}</span>
+            <span class="diag-badge">${escapeHtml(sevLabel)}</span>
             <span class="diag-loc">Ln ${d.startLine || 1}, Col ${d.startColumn || 1}</span>
             ${fixBtn}
           </div>
@@ -382,11 +382,11 @@
       previewErrorBox.classList.add('hidden');
     } else {
       previewResultCard.classList.add('card-error');
-      previewFormattedValue.textContent = 'Falha na Avaliação';
+      previewFormattedValue.textContent = t('Evaluation Failed');
       previewErrorBox.classList.remove('hidden');
       previewErrorType.textContent = (preview.error && preview.error.type) || 'RuntimeException';
       previewErrorMessage.textContent =
-        (preview.error && preview.error.message) || 'Erro ao avaliar expressão';
+        (preview.error && preview.error.message) || t('Could not evaluate the expression');
       previewErrorDetail.textContent = (preview.error && preview.error.detail) || '';
     }
   }
@@ -394,7 +394,7 @@
   function renderMockDataInputs(mockEntries) {
     if (!Array.isArray(mockEntries) || mockEntries.length === 0) {
       mockInputsContainer.innerHTML =
-        '<div class="empty-mock">Nenhuma referência $F{}, $P{} ou $V{} detectada.</div>';
+        '<div class="empty-mock">' + escapeHtml(t('No $F{}, $P{}, or $V{} references found.')) + '</div>';
       return;
     }
 
@@ -423,7 +423,7 @@
               value="${escapeHtml(rawVal ?? '')}"
               ${isNull ? 'disabled' : ''}
             >
-            <label class="mock-null-toggle" title="Simular valor null para testar NullPointerException / null-safety">
+            <label class="mock-null-toggle" title="${escapeHtml(t('Simulate a null value to test null handling'))}">
               <input
                 type="checkbox"
                 class="mock-null-chk"
@@ -523,7 +523,7 @@
 
     if (filtered.length === 0) {
       metadataItemsList.innerHTML =
-        '<div class="empty-sidebar">Nenhum campo, parâmetro ou variável encontrado.</div>';
+        '<div class="empty-sidebar">' + escapeHtml(t('No fields, parameters, or variables found.')) + '</div>';
       return;
     }
 
@@ -551,13 +551,13 @@
           <div class="meta-item-actions">
             <button type="button" class="mini-btn btn-insert-ref" data-insert="${escapeHtml(
               item.token
-            )}" title="Inserir ${escapeHtml(item.token)} no cursor">Inserir</button>
+            )}" title="${escapeHtml(t('Insert {0} at the cursor', item.token))}">${escapeHtml(t('Insert'))}</button>
             <button type="button" class="mini-btn btn-insert-dot" data-insert="${escapeHtml(
               item.token
-            )}." title="Inserir ${escapeHtml(item.token)}. e listar métodos">. métodos</button>
+            )}." title="${escapeHtml(t('Insert {0}. and list methods', item.token))}">${escapeHtml(t('. methods'))}</button>
             <button type="button" class="mini-btn btn-insert-safe" data-insert="${escapeHtml(
               item.token
-            )}?." title="Inserir com operador Groovy Safe Navigation (?.)">?. safe</button>
+            )}?." title="${escapeHtml(t('Insert with Groovy safe navigation (?.)'))}">?. safe</button>
           </div>
         </div>`;
       })
@@ -744,12 +744,12 @@
       }
 
       case 'saveSuccess': {
-        showBanner(message.message || 'Expressão salva com sucesso no XML!', false);
+        showBanner(message.message || t('Expression saved to XML!'), false);
         break;
       }
 
       case 'saveError': {
-        showBanner(message.message || 'Erro ao salvar expressão.', true);
+        showBanner(message.message || t('Could not save the expression.'), true);
         break;
       }
     }

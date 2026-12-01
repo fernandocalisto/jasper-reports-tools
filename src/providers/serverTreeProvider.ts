@@ -94,13 +94,13 @@ export class ServerTreeItem extends vscode.TreeItem {
       const tooltip = new vscode.MarkdownString(undefined, true);
       tooltip.supportHtml = true;
       tooltip.appendMarkdown(
-        `**${options.profile.name}** ${this.isActiveServer ? '*(Ativo)*' : '*(Inativo)*'}\n\n`
+        `**${options.profile.name}** ${this.isActiveServer ? vscode.l10n.t('*(Active)*') : vscode.l10n.t('*(Inactive)*')}\n\n`
       );
       tooltip.appendMarkdown(`- **URL Base:** \`${options.profile.baseUrl}\`\n`);
       if (options.profile.organization) {
-        tooltip.appendMarkdown(`- **Organização:** \`${options.profile.organization}\`\n`);
+        tooltip.appendMarkdown(vscode.l10n.t('- **Organization:** `{0}`\n', options.profile.organization));
       }
-      tooltip.appendMarkdown(`- **Usuário:** \`${options.profile.username}\`\n`);
+      tooltip.appendMarkdown(vscode.l10n.t('- **User:** `{0}`\n', options.profile.username));
       this.tooltip = tooltip;
     } else if (resource) {
       this.id = `resource:${options.profile.id}:${resource.uri}`;
@@ -115,12 +115,12 @@ export class ServerTreeItem extends vscode.TreeItem {
         tooltip.appendMarkdown(`**${resource.name}**\n\n`);
       }
       tooltip.appendMarkdown(`- **URI:** \`${resource.uri}\`\n`);
-      tooltip.appendMarkdown(`- **Tipo:** \`${resource.resourceType}\`\n`);
+      tooltip.appendMarkdown(vscode.l10n.t('- **Type:** `{0}`\n', resource.resourceType));
       if (resource.version !== undefined) {
-        tooltip.appendMarkdown(`- **Versão:** ${resource.version}\n`);
+        tooltip.appendMarkdown(vscode.l10n.t('- **Version:** {0}\n', resource.version));
       }
       if (resource.description) {
-        tooltip.appendMarkdown(`- **Descrição:** ${resource.description}\n`);
+        tooltip.appendMarkdown(vscode.l10n.t('- **Description:** {0}\n', resource.description));
       }
       this.tooltip = tooltip;
 
@@ -900,14 +900,14 @@ export class ServerTreeProvider
         const errMessage =
           error instanceof Error
             ? error.message
-            : 'Falha ao carregar recursos do JasperServer.';
+            : vscode.l10n.t('Could not load JasperServer resources.');
         if (this.outputChannel) {
           this.outputChannel.appendLine(
-            `[JasperServer] Erro ao listar "${targetFolderUri}" em "${element.profile.name}": ${errMessage}`
+            vscode.l10n.t('[JasperServer] Could not list "{0}" on "{1}": {2}', targetFolderUri, element.profile.name, errMessage)
           );
         }
         void vscode.window.showErrorMessage(
-          `[${element.profile.name}] Não foi possível carregar "${targetFolderUri}": ${errMessage}`
+          vscode.l10n.t('[{0}] Could not load "{1}": {2}', element.profile.name, targetFolderUri, errMessage)
         );
         return [];
       }

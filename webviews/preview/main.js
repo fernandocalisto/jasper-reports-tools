@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   const workerSrc = document.body.getAttribute('data-worker-src');
@@ -99,7 +100,7 @@
     }
     if (refreshBtn) {
       refreshBtn.disabled = isProcessing || (validationSettings.enabled && hasBlockingErrors);
-      refreshBtn.textContent = isProcessing ? 'Processando...' : 'Atualizar';
+      refreshBtn.textContent = isProcessing ? t('Processing...') : t('Refresh');
     }
     if (exportPdfBtn) {
       exportPdfBtn.disabled = isProcessing;
@@ -224,7 +225,7 @@
       if (wrapperMatch) {
         return { value: wrapperMatch[1], placeholder: '' };
       }
-      return { value: '', placeholder: 'Padrão: ' + trimmed };
+      return { value: '', placeholder: t('Default: ') + trimmed };
     }
 
     if (category === 'date') {
@@ -239,7 +240,7 @@
           placeholder: ''
         };
       }
-      return { value: '', placeholder: 'Padrão: ' + trimmed };
+      return { value: '', placeholder: t('Default: ') + trimmed };
     }
 
     if (
@@ -248,7 +249,7 @@
       trimmed.includes('$F{') ||
       trimmed.includes('$V{')
     ) {
-      return { value: '', placeholder: 'Padrão: ' + trimmed };
+      return { value: '', placeholder: t('Default: ') + trimmed };
     }
     return { value: trimmed, placeholder: '' };
   }
@@ -331,8 +332,8 @@
               severity: 'error',
               message:
                 cond.value !== undefined
-                  ? 'Obrigatório quando "' + cond.parameter + '" é "' + cond.value + '"'
-                  : 'Obrigatório quando "' + cond.parameter + '" está preenchido'
+                  ? t('Required when "{0}" is "{1}"', cond.parameter, cond.value)
+                  : t('Required when "{0}" is filled in', cond.parameter)
             });
           }
         }
@@ -343,7 +344,7 @@
           ruleType: 'required',
           passed: false,
           severity: 'error',
-          message: 'Parâmetro obrigatório'
+          message: t('Required parameter')
         });
       }
 
@@ -360,7 +361,7 @@
           ruleType: 'type',
           passed: false,
           severity: 'error',
-          message: 'Esperado número inteiro'
+          message: t('Expected an integer')
         });
         return;
       }
@@ -371,7 +372,7 @@
           ruleType: 'type',
           passed: false,
           severity: 'error',
-          message: 'Esperado valor numérico'
+          message: t('Expected a numeric value')
         });
         return;
       }
@@ -383,7 +384,7 @@
           ruleType: 'format',
           passed: false,
           severity: 'error',
-          message: 'Data inválida'
+          message: t('Invalid date')
         });
       }
 
@@ -397,13 +398,13 @@
           const belowMin = param.min !== undefined && num < Number(param.min);
           const aboveMax = param.max !== undefined && num > Number(param.max);
           if (belowMin || aboveMax) {
-            let msg = 'Valor fora do range permitido';
+            let msg = t('Value is outside the allowed range');
             if (param.min !== undefined && param.max !== undefined) {
-              msg = 'Valor fora do range ' + param.min + '-' + param.max;
+              msg = t('Value is outside the range ') + param.min + '-' + param.max;
             } else if (param.min !== undefined) {
-              msg = 'Valor fora do range (mínimo: ' + param.min + ')';
+              msg = t('Value is outside the range (minimum: ') + param.min + ')';
             } else if (param.max !== undefined) {
-              msg = 'Valor fora do range (máximo: ' + param.max + ')';
+              msg = t('Value is outside the range (maximum: ') + param.max + ')';
             }
             results.push({
               parameterName: param.name,
@@ -426,7 +427,7 @@
               ruleType: 'pattern',
               passed: false,
               severity: promoteWarnings ? 'error' : 'warning',
-              message: 'Formato inválido'
+              message: t('Invalid format')
             });
           }
         } catch {
@@ -445,7 +446,7 @@
             ruleType: 'enum',
             passed: false,
             severity: 'error',
-            message: 'Valor não permitido'
+            message: t('Value is not allowed')
           });
         }
       }
@@ -479,11 +480,11 @@
   function getRuleLabel(ruleType) {
     switch (ruleType) {
       case 'required':
-        return 'Obrigatório';
+        return t('Required');
       case 'type':
-        return 'Tipo';
+        return t('Type');
       case 'format':
-        return 'Data';
+        return t('Date');
       case 'range':
         return 'Range';
       case 'pattern':
@@ -491,9 +492,9 @@
       case 'enum':
         return 'Enum';
       case 'conditional':
-        return 'Condicional';
+        return t('Conditional');
       default:
-        return ruleType || 'Regra';
+        return ruleType || t('Rule');
     }
   }
 
@@ -600,10 +601,10 @@
       if (errors.length > 0 || warnings.length > 0) {
         const parts = [];
         if (errors.length > 0) {
-          parts.push(errors.length + (errors.length === 1 ? ' erro' : ' erros'));
+          parts.push(errors.length + (errors.length === 1 ? t(' error') : ' erros'));
         }
         if (warnings.length > 0) {
-          parts.push(warnings.length + (warnings.length === 1 ? ' aviso' : ' avisos'));
+          parts.push(warnings.length + (warnings.length === 1 ? t(' warning') : ' avisos'));
         }
         validationBadgeIcon.textContent = '\u26A0';
         validationBadgeText.textContent = parts.join(', ');
@@ -611,7 +612,7 @@
         validationBadge.classList.remove('hidden');
       } else if (validationSettings.enabled && currentParameters.length > 0) {
         validationBadgeIcon.textContent = '\u2713';
-        validationBadgeText.textContent = 'Parâmetros válidos';
+        validationBadgeText.textContent = t('Valid parameters');
         validationBadge.classList.add('badge-ok');
       } else {
         validationBadge.classList.add('hidden');
@@ -637,21 +638,21 @@
         })
         .join('; ');
       refreshBtn.title =
-        'Execução bloqueada (' +
+        t('Execution blocked (') +
         errors.length +
-        (errors.length === 1 ? ' erro' : ' erros') +
+        (errors.length === 1 ? t(' error') : ' erros') +
         '): ' +
         summary;
     } else {
       refreshBtn.disabled = isProcessing;
       if (warnings && warnings.length > 0) {
         refreshBtn.title =
-          'Compilar e preencher relatório (' +
+          t('Compile and fill report (') +
           warnings.length +
-          (warnings.length === 1 ? ' aviso' : ' avisos') +
-          ' não bloqueante(s))';
+          (warnings.length === 1 ? t(' warning') : ' avisos') +
+          t(' non-blocking)');
       } else {
-        refreshBtn.title = 'Compilar e preencher relatório com os parâmetros atuais';
+        refreshBtn.title = t('Compile and fill the report with the current parameters');
       }
     }
   }
@@ -673,8 +674,8 @@
           return (
             '<li class="validation-item item-error" data-param-name="' +
             escapeHtml(err.parameterName) +
-            '" title="Clique para focar no campo ' +
-            escapeHtml(err.parameterName) +
+            '" title="' +
+            escapeHtml(t('Click to focus the field {0}', err.parameterName)) +
             '">' +
             '<div class="validation-item-header">' +
             '<span class="validation-item-param">' +
@@ -701,8 +702,8 @@
           return (
             '<li class="validation-item item-warning" data-param-name="' +
             escapeHtml(warn.parameterName) +
-            '" title="Clique para focar no campo ' +
-            escapeHtml(warn.parameterName) +
+            '" title="' +
+            escapeHtml(t('Click to focus the field {0}', warn.parameterName)) +
             '">' +
             '<div class="validation-item-header">' +
             '<span class="validation-item-param">' +
@@ -780,7 +781,7 @@
         const reqMark = document.createElement('span');
         reqMark.className = 'param-required-mark';
         reqMark.textContent = '*';
-        reqMark.title = 'Parâmetro obrigatório';
+        reqMark.title = t('Required parameter');
         label.appendChild(reqMark);
       }
       if (param.description) {
@@ -811,11 +812,11 @@
         checkbox.checked = Boolean(paramValues[param.name]);
 
         const statusText = document.createElement('span');
-        statusText.textContent = checkbox.checked ? 'true (Sim)' : 'false (Não)';
+        statusText.textContent = checkbox.checked ? t('true (Yes)') : t('false (No)');
 
         checkbox.addEventListener('change', function () {
           paramValues[param.name] = checkbox.checked;
-          statusText.textContent = checkbox.checked ? 'true (Sim)' : 'false (Não)';
+          statusText.textContent = checkbox.checked ? t('true (Yes)') : t('false (No)');
           scheduleValidation(false);
         });
 
@@ -833,24 +834,24 @@
         input.type = 'text';
 
         if (category === 'date') {
-          input.placeholder = initial.placeholder || 'dd/MM/yyyy ou yyyy-MM-dd';
+          input.placeholder = initial.placeholder || t('dd/MM/yyyy or yyyy-MM-dd');
         } else if (category === 'integer') {
           input.inputMode = 'numeric';
           if (param.min !== undefined && param.max !== undefined) {
             input.placeholder = initial.placeholder || 'Range: ' + param.min + '-' + param.max;
           } else {
-            input.placeholder = initial.placeholder || 'Ex: 12345';
+            input.placeholder = initial.placeholder || t('e.g. {0}', '12345');
           }
         } else if (category === 'decimal') {
           input.inputMode = 'decimal';
           if (param.min !== undefined && param.max !== undefined) {
             input.placeholder = initial.placeholder || 'Range: ' + param.min + '-' + param.max;
           } else {
-            input.placeholder = initial.placeholder || 'Ex: 150,00';
+            input.placeholder = initial.placeholder || t('e.g. {0}', '150,00');
           }
         } else {
           input.placeholder =
-            initial.placeholder || param.description || 'Valor para ' + param.name;
+            initial.placeholder || param.description || t('Value for {0}', param.name);
         }
 
         if (Array.isArray(param.validValues) && param.validValues.length > 0) {
@@ -903,7 +904,7 @@
       if (errors.length > 0) {
         focusParameterInput(errors[0].parameterName);
         showBanner(
-          'Erro de Validação',
+          t('Validation Error'),
           errors[0].parameterName + ': ' + errors[0].message,
           'error',
           false
@@ -920,7 +921,7 @@
       return;
     }
     hideBanner();
-    setLoading(true, 'Compilando e gerando visualização PDF...');
+    setLoading(true, t('Compiling and generating PDF preview...'));
     vscode.postMessage({
       command: 'runReport',
       params: result.params,
@@ -949,8 +950,8 @@
     }
     if (pageIndicator) {
       pageIndicator.textContent = hasDoc
-        ? 'Página ' + currentPage + ' de ' + totalPages
-        : 'Página 0 de 0';
+        ? t('Page {0} of {1}', currentPage, totalPages)
+        : t('Page 0 of 0');
     }
     if (zoomOutBtn) {
       zoomOutBtn.disabled = !hasDoc || (!fitWidthMode && zoomScale <= 0.5);
@@ -1021,7 +1022,7 @@
             return;
           }
           showBanner(
-            'Erro ao renderizar página',
+            t('Could not render the page'),
             err && err.message ? err.message : String(err),
             'error',
             false
@@ -1034,8 +1035,8 @@
     if (typeof pdfjsLib === 'undefined') {
       setLoading(false);
       showBanner(
-        'PDF.js indisponível',
-        'A biblioteca PDF.js não pôde ser carregada na Webview.',
+        t('PDF.js unavailable'),
+        t('PDF.js could not be loaded in the webview.'),
         'error',
         false
       );
@@ -1049,7 +1050,7 @@
       docSource = { url: message.pdfUri };
     } else {
       setLoading(false);
-      showBanner('Erro', 'Nenhum dado de PDF recebido para exibição.', 'error', false);
+      showBanner(t('Error'), t('No PDF data was received.'), 'error', false);
       return;
     }
 
@@ -1066,7 +1067,7 @@
           }
           if (emptyState && emptyStateText) {
             emptyStateText.textContent =
-              'O relatório foi processado, mas não gerou páginas (0 páginas). Verifique os parâmetros ou a consulta SQL.';
+              t('The report produced no pages. Check the parameters or SQL query.');
             emptyState.classList.remove('hidden');
           }
           setLoading(false);
@@ -1092,7 +1093,7 @@
       .catch(function (err) {
         setLoading(false);
         showBanner(
-          'Falha ao carregar PDF',
+          t('Could not load the PDF'),
           err && err.message ? err.message : String(err),
           'error',
           true
@@ -1287,12 +1288,12 @@
     switch (message.command) {
       case 'initMetadata': {
         if (reportTitleLabel && message.reportName) {
-          reportTitleLabel.textContent = 'Relatório: ' + message.reportName;
+          reportTitleLabel.textContent = t('Report: ') + message.reportName;
         }
         if (connectionStatusLabel) {
           connectionStatusLabel.textContent = message.connectionName
-            ? 'Conexão: ' + message.connectionName
-            : 'Conexão: Modo Mock (JREmptyDataSource)';
+            ? t('Connection: ') + message.connectionName
+            : t('Connection: Mock Mode (JREmptyDataSource)');
         }
         if (autoReloadToggle && typeof message.autoReload === 'boolean') {
           autoReloadToggle.checked = message.autoReload;
@@ -1319,7 +1320,7 @@
           }
           if (hasBlockingErrors && emptyStateText && !pdfDoc) {
             emptyStateText.textContent =
-              'Preencha os parâmetros obrigatórios ou corrija os erros de validação para gerar o preview.';
+              t('Fill in the required parameters or correct the validation errors to generate the preview.');
           }
         } else {
           applyValidationResults([]);
@@ -1367,8 +1368,8 @@
       case 'updateConnectionStatus': {
         if (connectionStatusLabel) {
           connectionStatusLabel.textContent = message.connectionName
-            ? 'Conexão: ' + message.connectionName
-            : 'Conexão: Modo Mock (JREmptyDataSource)';
+            ? t('Connection: ') + message.connectionName
+            : t('Connection: Mock Mode (JREmptyDataSource)');
         }
         break;
       }
@@ -1390,16 +1391,16 @@
         hideBanner();
         if (connectionStatusLabel && message.connectionName !== undefined) {
           connectionStatusLabel.textContent = message.connectionName
-            ? 'Conexão: ' + message.connectionName
-            : 'Conexão: Modo Mock (JREmptyDataSource)';
+            ? t('Connection: ') + message.connectionName
+            : t('Connection: Mock Mode (JREmptyDataSource)');
         }
         if (executionStatsLabel) {
           const statsParts = [];
           if (typeof message.executionTimeMs === 'number') {
-            statsParts.push('Gerado em ' + message.executionTimeMs + 'ms');
+            statsParts.push(t('Generated in ') + message.executionTimeMs + 'ms');
           }
           if (typeof message.pages === 'number') {
-            statsParts.push(message.pages + ' pág.');
+            statsParts.push(message.pages + t(' page(s)'));
           }
           executionStatsLabel.textContent = statsParts.join(' • ');
           executionStatsLabel.classList.toggle('hidden', statsParts.length === 0);
@@ -1412,12 +1413,23 @@
         setLoading(false);
         if (!pdfDoc && emptyState && emptyStateText) {
           emptyStateText.textContent =
-            'Não foi possível gerar a visualização do relatório.';
+            t('Could not generate the report preview.');
           emptyState.classList.remove('hidden');
         }
+        const errorTitles = {
+          COMPILATION_ERROR: t('Report compilation failed.'),
+          DRIVER_ERROR: t('JDBC driver error.'),
+          SQL_ERROR: t('SQL error.'),
+          FILL_ERROR: t('Could not fill the report.'),
+          EXPORT_ERROR: t('Could not export the report.'),
+          PARAMETER_ERROR: t('Report parameter error.')
+        };
+        const title = Object.hasOwn(errorTitles, message.errorType)
+          ? errorTitles[message.errorType]
+          : message.errorType || t('Could not generate the report');
         showBanner(
-          message.errorType || 'Erro ao gerar relatório',
-          message.message || 'Falha durante o processamento do relatório.',
+          title,
+          message.message || t('Report processing failed.'),
           'error',
           true
         );

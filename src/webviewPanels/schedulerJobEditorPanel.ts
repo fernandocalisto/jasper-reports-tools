@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -93,8 +94,8 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
       : vscode.ViewColumn.One;
 
     const title = job
-      ? `Editar Agendamento: ${job.name}`
-      : 'Criar Novo Agendamento (JasperServer)';
+      ? vscode.l10n.t('Edit Schedule: {0}', job.name)
+      : vscode.l10n.t('Create New Schedule (JasperServer)');
 
     if (SchedulerJobEditorPanel.currentPanel) {
       const existing = SchedulerJobEditorPanel.currentPanel;
@@ -121,7 +122,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [jobEditorRoot, triggerEditorRoot]
+        localResourceRoots: [jobEditorRoot, triggerEditorRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -221,7 +222,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
           await this.panel.webview.postMessage({
             command: 'statusMessage',
             type: 'warning',
-            message: `Não foi possível extrair parâmetros automaticamente de "${reportUnitUri}": ${errMsg}`
+            message: vscode.l10n.t('Could not extract parameters automatically from "{0}": {1}', reportUnitUri, errMsg)
           });
         }
         break;
@@ -256,16 +257,16 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
           );
           this.schedulerTreeProvider.refresh();
           void vscode.window.showInformationMessage(
-            `Execução imediata iniciada para "${this.currentJob.name}" (ID: ${exec.id}).`
+            vscode.l10n.t('Started immediate execution for "{0}" (ID: {1}).', this.currentJob.name, exec.id)
           );
           await this.panel.webview.postMessage({
             command: 'statusMessage',
             type: 'success',
-            message: `Execução #${exec.id} iniciada com sucesso (${exec.status}).`
+            message: vscode.l10n.t('Started execution #{0} ({1}).', exec.id, exec.status)
           });
         } catch (error) {
           const errMsg = error instanceof Error ? error.message : String(error);
-          void vscode.window.showErrorMessage(`Falha ao executar job: ${errMsg}`);
+          void vscode.window.showErrorMessage(vscode.l10n.t('Could not run job: {0}', errMsg));
           await this.panel.webview.postMessage({
             command: 'statusMessage',
             type: 'error',
@@ -286,7 +287,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
     if (!payload.name || !payload.name.trim()) {
       await this.panel.webview.postMessage({
         command: 'saveError',
-        message: 'Informe o nome do agendamento.'
+        message: vscode.l10n.t('Enter the schedule name.')
       });
       return;
     }
@@ -294,7 +295,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
     if (!payload.reportUnitUri || !payload.reportUnitUri.trim()) {
       await this.panel.webview.postMessage({
         command: 'saveError',
-        message: 'Selecione ou informe o URI do Report Unit.'
+        message: vscode.l10n.t('Select or enter the report unit URI.')
       });
       return;
     }
@@ -309,9 +310,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
         if (!validation.valid) {
           await this.panel.webview.postMessage({
             command: 'saveError',
-            message: `Trigger Cron inválido ("${trig.cronExpression || ''}"): ${validation.error}${
-              validation.suggestion ? ` — Sugestão: ${validation.suggestion}` : ''
-            }`
+            message: vscode.l10n.t('Invalid cron trigger ("{0}"): {1}{2}', trig.cronExpression || '', String(validation.error), validation.suggestion ? vscode.l10n.t(' — Suggestion: {0}', validation.suggestion) : '')
           });
           return;
         }
@@ -432,14 +431,14 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
       this.schedulerTreeProvider.refresh();
       void vscode.window.showInformationMessage(
         isEditing
-          ? `Agendamento "${savedJob.name}" atualizado com sucesso!`
-          : `Agendamento "${savedJob.name}" criado com sucesso com ${savedJob.triggers.length} trigger(s)!`
+          ? vscode.l10n.t('Schedule "{0}" updated!', savedJob.name)
+          : vscode.l10n.t('Created schedule "{0}" with {1} trigger(s)!', savedJob.name, savedJob.triggers.length)
       );
       this.panel.dispose();
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error);
-      this.outputChannel.appendLine(`[JasperServer Scheduler] Erro ao salvar Job: ${errMsg}`);
-      void vscode.window.showErrorMessage(`Erro ao salvar agendamento: ${errMsg}`);
+      this.outputChannel.appendLine(vscode.l10n.t('[JasperServer Scheduler] Error saving job: {0}', errMsg));
+      void vscode.window.showErrorMessage(vscode.l10n.t('Could not save schedule: {0}', errMsg));
       await this.panel.webview.postMessage({
         command: 'saveError',
         message: errMsg
@@ -496,7 +495,7 @@ export class SchedulerJobEditorPanel implements vscode.Disposable {
       .replace(/\{\{triggerScriptUri\}\}/g, triggerScriptUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   public dispose(): void {

@@ -18,126 +18,126 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
       description: 'Compara strings',
-      doc: 'Retorna `true` se o argumento não é nulo e representa a mesma sequência de caracteres.'
+      doc: vscode.l10n.t('Returns `true` if the argument is non-null and represents the same sequence of characters.')
     },
     {
       name: 'equalsIgnoreCase',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equalsIgnoreCase(String): boolean',
       description: 'Compara ignorando case',
-      doc: 'Compara esta `String` com outra `String`, ignorando diferenças entre maiúsculas e minúsculas.'
+      doc: vscode.l10n.t('Compares this `String` with another `String`, ignoring case.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Retorna a própria string',
-      doc: 'Retorna o próprio objeto `String`.'
+      description: vscode.l10n.t('Returns the string itself'),
+      doc: vscode.l10n.t('Returns this `String` object.')
     },
     {
       name: 'toUpperCase',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toUpperCase(): String',
-      description: 'Maiúsculas',
-      doc: 'Converte todos os caracteres desta `String` para letras maiúsculas.'
+      description: vscode.l10n.t('Uppercase'),
+      doc: vscode.l10n.t('Converts all characters in this `String` to uppercase.')
     },
     {
       name: 'toLowerCase',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toLowerCase(): String',
-      description: 'Minúsculas',
-      doc: 'Converte todos os caracteres desta `String` para letras minúsculas.'
+      description: vscode.l10n.t('Lowercase'),
+      doc: vscode.l10n.t('Converts all characters in this `String` to lowercase.')
     },
     {
       name: 'trim',
       kind: vscode.CompletionItemKind.Method,
       signature: 'trim(): String',
-      description: 'Remove espaços nas pontas',
-      doc: 'Retorna uma cópia da string sem espaços em branco no início e no fim.'
+      description: vscode.l10n.t('Trims leading and trailing whitespace'),
+      doc: vscode.l10n.t('Returns a copy of the string with leading and trailing whitespace removed.')
     },
     {
       name: 'length',
       kind: vscode.CompletionItemKind.Property,
       signature: 'length(): int',
-      description: 'Tamanho da string',
-      doc: 'Retorna o comprimento (quantidade de caracteres) desta string.'
+      description: vscode.l10n.t('String length'),
+      doc: vscode.l10n.t('Returns the length (number of characters) of this string.')
     },
     {
       name: 'isEmpty',
       kind: vscode.CompletionItemKind.Method,
       signature: 'isEmpty(): boolean',
       description: 'Verifica se vazia',
-      doc: 'Retorna `true` se, e somente se, `length()` for `0`.'
+      doc: vscode.l10n.t('Returns `true` if and only if `length()` is `0`.')
     },
     {
       name: 'substring',
       kind: vscode.CompletionItemKind.Method,
       signature: 'substring(int, int): String',
       description: 'Substring',
-      doc: 'Retorna uma nova string que é uma subsequência desta string.'
+      doc: vscode.l10n.t('Returns a new string that is a subsequence of this string.')
     },
     {
       name: 'indexOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'indexOf(String): int',
-      description: 'Posição da substring',
-      doc: 'Retorna o índice da primeira ocorrência da substring especificada, ou `-1`.'
+      description: vscode.l10n.t('Substring position'),
+      doc: vscode.l10n.t('Returns the index of the first occurrence of the specified substring, or `-1`.')
     },
     {
       name: 'contains',
       kind: vscode.CompletionItemKind.Method,
       signature: 'contains(CharSequence): boolean',
-      description: 'Contém substring',
-      doc: 'Retorna `true` se esta string contiver a sequência de caracteres especificada.'
+      description: vscode.l10n.t('Contains substring'),
+      doc: vscode.l10n.t('Returns `true` if this string contains the specified character sequence.')
     },
     {
       name: 'startsWith',
       kind: vscode.CompletionItemKind.Method,
       signature: 'startsWith(String): boolean',
-      description: 'Começa com',
-      doc: 'Testa se esta string começa com o prefixo especificado.'
+      description: vscode.l10n.t('Starts with'),
+      doc: vscode.l10n.t('Tests whether this string starts with the specified prefix.')
     },
     {
       name: 'endsWith',
       kind: vscode.CompletionItemKind.Method,
       signature: 'endsWith(String): boolean',
-      description: 'Termina com',
-      doc: 'Testa se esta string termina com o sufixo especificado.'
+      description: vscode.l10n.t('Ends with'),
+      doc: vscode.l10n.t('Tests whether this string ends with the specified suffix.')
     },
     {
       name: 'replace',
       kind: vscode.CompletionItemKind.Method,
       signature: 'replace(CharSequence, CharSequence): String',
       description: 'Substitui',
-      doc: 'Substitui cada substring correspondente ao texto alvo pelo texto substituto.'
+      doc: vscode.l10n.t('Replaces each occurrence of the target text with the replacement text.')
     },
     {
       name: 'replaceAll',
       kind: vscode.CompletionItemKind.Method,
       signature: 'replaceAll(String, String): String',
-      description: 'Substitui por regex',
-      doc: 'Substitui cada substring correspondente à expressão regular informada.'
+      description: vscode.l10n.t('Replaces using a regular expression'),
+      doc: vscode.l10n.t('Replaces each substring that matches the supplied regular expression.')
     },
     {
       name: 'split',
       kind: vscode.CompletionItemKind.Method,
       signature: 'split(String): String[]',
-      description: 'Divide por regex',
-      doc: 'Divide esta string em torno das correspondências da expressão regular fornecida.'
+      description: vscode.l10n.t('Splits using a regular expression'),
+      doc: vscode.l10n.t('Splits this string around matches of the supplied regular expression.')
     },
     {
       name: 'format',
       kind: vscode.CompletionItemKind.Method,
       signature: 'format(String, Object...): String',
-      description: 'Formata (printf)',
-      doc: 'Retorna uma string formatada usando a string de formato e argumentos fornecidos.'
+      description: vscode.l10n.t('Formats (printf)'),
+      doc: vscode.l10n.t('Returns a formatted string using the supplied format string and arguments.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(Object): String',
-      description: 'Converte para String',
-      doc: 'Retorna a representação em `String` do argumento `Object`.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns the `String` representation of the `Object` argument.')
     }
   ],
   'java.lang.Integer': [
@@ -145,42 +145,42 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Valor primitivo int',
-      doc: 'Retorna o valor deste `Integer` como um `int` primitivo.'
+      description: vscode.l10n.t('Primitive int value'),
+      doc: vscode.l10n.t('Returns the value of this `Integer` as a primitive `int`.')
     },
     {
       name: 'longValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'longValue(): long',
-      description: 'Valor primitivo long',
-      doc: 'Retorna o valor deste `Integer` como um `long` primitivo.'
+      description: vscode.l10n.t('Primitive long value'),
+      doc: vscode.l10n.t('Returns the value of this `Integer` as a primitive `long`.')
     },
     {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Valor primitivo double',
-      doc: 'Retorna o valor deste `Integer` como um `double` primitivo.'
+      description: vscode.l10n.t('Primitive double value'),
+      doc: vscode.l10n.t('Returns the value of this `Integer` as a primitive `double`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Converte para String',
-      doc: 'Retorna um objeto `String` representando o valor deste `Integer`.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns a `String` representing the value of this `Integer`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Compara valores',
-      doc: 'Compara este objeto com o objeto especificado.'
+      description: vscode.l10n.t('Compares values'),
+      doc: vscode.l10n.t('Compares this object with the specified object.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(Integer): int',
-      description: 'Compara ordenação',
+      description: vscode.l10n.t('Compares sort order'),
       doc: 'Compara dois objetos `Integer` numericamente.'
     }
   ],
@@ -189,42 +189,42 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'longValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'longValue(): long',
-      description: 'Valor primitivo long',
-      doc: 'Retorna o valor deste `Long` como um `long` primitivo.'
+      description: vscode.l10n.t('Primitive long value'),
+      doc: vscode.l10n.t('Returns the value of this `Long` as a primitive `long`.')
     },
     {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Valor primitivo int',
-      doc: 'Retorna o valor deste `Long` como um `int` primitivo.'
+      description: vscode.l10n.t('Primitive int value'),
+      doc: vscode.l10n.t('Returns the value of this `Long` as a primitive `int`.')
     },
     {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Valor primitivo double',
-      doc: 'Retorna o valor deste `Long` como um `double` primitivo.'
+      description: vscode.l10n.t('Primitive double value'),
+      doc: vscode.l10n.t('Returns the value of this `Long` as a primitive `double`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Converte para String',
-      doc: 'Retorna um objeto `String` representando o valor deste `Long`.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns a `String` representing the value of this `Long`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Compara valores',
-      doc: 'Compara este objeto com o objeto especificado.'
+      description: vscode.l10n.t('Compares values'),
+      doc: vscode.l10n.t('Compares this object with the specified object.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(Long): int',
-      description: 'Compara ordenação',
+      description: vscode.l10n.t('Compares sort order'),
       doc: 'Compara dois objetos `Long` numericamente.'
     }
   ],
@@ -233,49 +233,49 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Valor primitivo double',
-      doc: 'Retorna o valor deste `Double` como um `double` primitivo.'
+      description: vscode.l10n.t('Primitive double value'),
+      doc: vscode.l10n.t('Returns the value of this `Double` as a primitive `double`.')
     },
     {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Valor primitivo int',
-      doc: 'Retorna o valor deste `Double` como um `int` primitivo.'
+      description: vscode.l10n.t('Primitive int value'),
+      doc: vscode.l10n.t('Returns the value of this `Double` as a primitive `int`.')
     },
     {
       name: 'longValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'longValue(): long',
-      description: 'Valor primitivo long',
-      doc: 'Retorna o valor deste `Double` como um `long` primitivo.'
+      description: vscode.l10n.t('Primitive long value'),
+      doc: vscode.l10n.t('Returns the value of this `Double` as a primitive `long`.')
     },
     {
       name: 'isNaN',
       kind: vscode.CompletionItemKind.Method,
       signature: 'isNaN(): boolean',
-      description: 'Verifica se é NaN',
-      doc: 'Retorna `true` se este valor `Double` for Not-a-Number (NaN).'
+      description: vscode.l10n.t('Checks whether the value is NaN'),
+      doc: vscode.l10n.t('Returns `true` if this `Double` is Not-a-Number (NaN).')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Converte para String',
-      doc: 'Retorna uma representação em `String` deste objeto `Double`.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns a `String` representation of this `Double`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Compara valores',
-      doc: 'Compara este objeto com o objeto especificado.'
+      description: vscode.l10n.t('Compares values'),
+      doc: vscode.l10n.t('Compares this object with the specified object.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(Double): int',
-      description: 'Compara ordenação',
+      description: vscode.l10n.t('Compares sort order'),
       doc: 'Compara dois objetos `Double` numericamente.'
     }
   ],
@@ -284,42 +284,42 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'floatValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'floatValue(): float',
-      description: 'Valor primitivo float',
-      doc: 'Retorna o valor deste `Float` como um `float` primitivo.'
+      description: vscode.l10n.t('Primitive float value'),
+      doc: vscode.l10n.t('Returns the value of this `Float` as a primitive `float`.')
     },
     {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Valor primitivo double',
-      doc: 'Retorna o valor deste `Float` como um `double` primitivo.'
+      description: vscode.l10n.t('Primitive double value'),
+      doc: vscode.l10n.t('Returns the value of this `Float` as a primitive `double`.')
     },
     {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Valor primitivo int',
-      doc: 'Retorna o valor deste `Float` como um `int` primitivo.'
+      description: vscode.l10n.t('Primitive int value'),
+      doc: vscode.l10n.t('Returns the value of this `Float` as a primitive `int`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Converte para String',
-      doc: 'Retorna uma representação em `String` deste objeto `Float`.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns a `String` representation of this `Float`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Compara valores',
-      doc: 'Compara este objeto com o objeto especificado.'
+      description: vscode.l10n.t('Compares values'),
+      doc: vscode.l10n.t('Compares this object with the specified object.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(Float): int',
-      description: 'Compara ordenação',
+      description: vscode.l10n.t('Compares sort order'),
       doc: 'Compara dois objetos `Float` numericamente.'
     }
   ],
@@ -328,36 +328,36 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Valor int',
-      doc: 'Retorna o valor do número especificado como `int`.'
+      description: vscode.l10n.t('int value'),
+      doc: vscode.l10n.t('Returns the value of the supplied number as an `int`.')
     },
     {
       name: 'longValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'longValue(): long',
-      description: 'Valor long',
-      doc: 'Retorna o valor do número especificado como `long`.'
+      description: vscode.l10n.t('long value'),
+      doc: vscode.l10n.t('Returns the value of the supplied number as a `long`.')
     },
     {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Valor double',
-      doc: 'Retorna o valor do número especificado como `double`.'
+      description: vscode.l10n.t('double value'),
+      doc: vscode.l10n.t('Returns the value of the supplied number as a `double`.')
     },
     {
       name: 'floatValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'floatValue(): float',
-      description: 'Valor float',
-      doc: 'Retorna o valor do número especificado como `float`.'
+      description: vscode.l10n.t('float value'),
+      doc: vscode.l10n.t('Returns the value of the supplied number as a `float`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Converte para String',
-      doc: 'Retorna a representação textual do número.'
+      description: vscode.l10n.t('Converts to String'),
+      doc: vscode.l10n.t('Returns the string representation of the number.')
     }
   ],
   'java.math.BigDecimal': [
@@ -366,77 +366,77 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'add(BigDecimal): BigDecimal',
       description: 'Soma',
-      doc: 'Retorna um `BigDecimal` cujo valor é `(this + augend)`.'
+      doc: vscode.l10n.t('Returns a `BigDecimal` whose value is `(this + augend)`.')
     },
     {
       name: 'subtract',
       kind: vscode.CompletionItemKind.Method,
       signature: 'subtract(BigDecimal): BigDecimal',
-      description: 'Subtração',
-      doc: 'Retorna um `BigDecimal` cujo valor é `(this - subtrahend)`.'
+      description: vscode.l10n.t('Subtraction'),
+      doc: vscode.l10n.t('Returns a `BigDecimal` whose value is `(this - subtrahend)`.')
     },
     {
       name: 'multiply',
       kind: vscode.CompletionItemKind.Method,
       signature: 'multiply(BigDecimal): BigDecimal',
-      description: 'Multiplicação',
-      doc: 'Retorna um `BigDecimal` cujo valor é `(this × multiplicand)`.'
+      description: vscode.l10n.t('Multiplication'),
+      doc: vscode.l10n.t('Returns a `BigDecimal` whose value is `(this × multiplicand)`.')
     },
     {
       name: 'divide',
       kind: vscode.CompletionItemKind.Method,
       signature: 'divide(BigDecimal, RoundingMode): BigDecimal',
-      description: 'Divisão com arredondamento',
-      doc: 'Retorna um `BigDecimal` cujo valor é `(this / divisor)` com arredondamento.'
+      description: vscode.l10n.t('Division with rounding'),
+      doc: vscode.l10n.t('Returns a rounded `BigDecimal` with value `(this / divisor)`.')
     },
     {
       name: 'setScale',
       kind: vscode.CompletionItemKind.Method,
       signature: 'setScale(int, RoundingMode): BigDecimal',
       description: 'Define casas decimais',
-      doc: 'Retorna um `BigDecimal` com a escala especificada aplicando o modo de arredondamento.'
+      doc: vscode.l10n.t('Returns a `BigDecimal` with the specified scale using the supplied rounding mode.')
     },
     {
       name: 'abs',
       kind: vscode.CompletionItemKind.Method,
       signature: 'abs(): BigDecimal',
-      description: 'Valor absoluto',
-      doc: 'Retorna um `BigDecimal` cujo valor é o valor absoluto deste `BigDecimal`.'
+      description: vscode.l10n.t('Absolute value'),
+      doc: vscode.l10n.t('Returns a `BigDecimal` whose value is the absolute value of this `BigDecimal`.')
     },
     {
       name: 'negate',
       kind: vscode.CompletionItemKind.Method,
       signature: 'negate(): BigDecimal',
       description: 'Inverte o sinal',
-      doc: 'Retorna um `BigDecimal` cujo valor é `(-this)`.'
+      doc: vscode.l10n.t('Returns a `BigDecimal` whose value is `(-this)`.')
     },
     {
       name: 'doubleValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'doubleValue(): double',
-      description: 'Converte para double',
-      doc: 'Converte este `BigDecimal` para um `double`.'
+      description: vscode.l10n.t('Converts to double'),
+      doc: vscode.l10n.t('Converts this `BigDecimal` to a `double`.')
     },
     {
       name: 'intValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'intValue(): int',
-      description: 'Converte para int',
-      doc: 'Converte este `BigDecimal` para um `int`.'
+      description: vscode.l10n.t('Converts to int'),
+      doc: vscode.l10n.t('Converts this `BigDecimal` to an `int`.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(BigDecimal): int',
       description: 'Compara',
-      doc: 'Compara este `BigDecimal` com o `BigDecimal` especificado (`-1`, `0` ou `1`).'
+      doc: vscode.l10n.t('Compares this `BigDecimal` with the specified `BigDecimal` (`-1`, `0`, or `1`).')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Para String',
-      doc: 'Retorna a representação em `String` deste `BigDecimal`.'
+      description: vscode.l10n.t('To String'),
+      doc: vscode.l10n.t('Returns the `String` representation of this `BigDecimal`.')
     }
   ],
   'java.util.Date': [
@@ -445,42 +445,42 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'getTime(): long',
       description: 'Timestamp (ms)',
-      doc: 'Retorna o número de milissegundos desde 1 de janeiro de 1970, 00:00:00 GMT.'
+      doc: vscode.l10n.t('Returns milliseconds since January 1, 1970, 00:00:00 GMT.')
     },
     {
       name: 'before',
       kind: vscode.CompletionItemKind.Method,
       signature: 'before(Date): boolean',
-      description: 'É anterior?',
-      doc: 'Testa se esta data é estritamente anterior à data especificada.'
+      description: vscode.l10n.t('Is before?'),
+      doc: vscode.l10n.t('Tests whether this date is strictly before the specified date.')
     },
     {
       name: 'after',
       kind: vscode.CompletionItemKind.Method,
       signature: 'after(Date): boolean',
-      description: 'É posterior?',
-      doc: 'Testa se esta data é estritamente posterior à data especificada.'
+      description: vscode.l10n.t('Is after?'),
+      doc: vscode.l10n.t('Tests whether this date is strictly after the specified date.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
       description: 'Compara datas',
-      doc: 'Compara duas datas quanto à igualdade.'
+      doc: vscode.l10n.t('Compares two dates for equality.')
     },
     {
       name: 'compareTo',
       kind: vscode.CompletionItemKind.Method,
       signature: 'compareTo(Date): int',
-      description: 'Ordenação',
-      doc: 'Compara duas datas para ordenação.'
+      description: vscode.l10n.t('Sort order'),
+      doc: vscode.l10n.t('Compares two dates for sorting.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Representação textual',
-      doc: 'Converte este objeto `Date` em uma `String`.'
+      description: vscode.l10n.t('String representation'),
+      doc: vscode.l10n.t('Converts this `Date` to a `String`.')
     }
   ],
   'java.sql.Timestamp': [
@@ -489,42 +489,42 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'getTime(): long',
       description: 'Timestamp (ms)',
-      doc: 'Retorna o número de milissegundos desde 1 de janeiro de 1970, 00:00:00 GMT.'
+      doc: vscode.l10n.t('Returns milliseconds since January 1, 1970, 00:00:00 GMT.')
     },
     {
       name: 'before',
       kind: vscode.CompletionItemKind.Method,
       signature: 'before(Timestamp): boolean',
-      description: 'É anterior?',
-      doc: 'Indica se este `Timestamp` é anterior ao `Timestamp` fornecido.'
+      description: vscode.l10n.t('Is before?'),
+      doc: vscode.l10n.t('Tests whether this `Timestamp` is before the supplied `Timestamp`.')
     },
     {
       name: 'after',
       kind: vscode.CompletionItemKind.Method,
       signature: 'after(Timestamp): boolean',
-      description: 'É posterior?',
-      doc: 'Indica se este `Timestamp` é posterior ao `Timestamp` fornecido.'
+      description: vscode.l10n.t('Is after?'),
+      doc: vscode.l10n.t('Tests whether this `Timestamp` is after the supplied `Timestamp`.')
     },
     {
       name: 'toLocalDateTime',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toLocalDateTime(): LocalDateTime',
-      description: 'Converte para LocalDateTime',
-      doc: 'Converte este objeto `Timestamp` para um `LocalDateTime`.'
+      description: vscode.l10n.t('Converts to LocalDateTime'),
+      doc: vscode.l10n.t('Converts this `Timestamp` to a `LocalDateTime`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
       description: 'Compara timestamps',
-      doc: 'Testa a igualdade deste `Timestamp` com outro objeto.'
+      doc: vscode.l10n.t('Tests this `Timestamp` for equality with another object.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Formato JDBC timestamp',
-      doc: 'Formata um timestamp no formato de escape JDBC `yyyy-mm-dd hh:mm:ss.fffffffff`.'
+      description: vscode.l10n.t('JDBC timestamp format'),
+      doc: vscode.l10n.t('Formats a timestamp in the JDBC escape format `yyyy-mm-dd hh:mm:ss.fffffffff`.')
     }
   ],
   'java.sql.Date': [
@@ -533,35 +533,35 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'getTime(): long',
       description: 'Timestamp (ms)',
-      doc: 'Retorna o número de milissegundos desde 1 de janeiro de 1970, 00:00:00 GMT.'
+      doc: vscode.l10n.t('Returns milliseconds since January 1, 1970, 00:00:00 GMT.')
     },
     {
       name: 'before',
       kind: vscode.CompletionItemKind.Method,
       signature: 'before(Date): boolean',
-      description: 'É anterior?',
-      doc: 'Testa se esta data é anterior à data especificada.'
+      description: vscode.l10n.t('Is before?'),
+      doc: vscode.l10n.t('Tests whether this date is before the specified date.')
     },
     {
       name: 'after',
       kind: vscode.CompletionItemKind.Method,
       signature: 'after(Date): boolean',
-      description: 'É posterior?',
-      doc: 'Testa se esta data é posterior à data especificada.'
+      description: vscode.l10n.t('Is after?'),
+      doc: vscode.l10n.t('Tests whether this date is after the specified date.')
     },
     {
       name: 'toLocalDate',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toLocalDate(): LocalDate',
-      description: 'Converte para LocalDate',
-      doc: 'Converte este objeto `java.sql.Date` para um `LocalDate`.'
+      description: vscode.l10n.t('Converts to LocalDate'),
+      doc: vscode.l10n.t('Converts this `java.sql.Date` to a `LocalDate`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Formato yyyy-mm-dd',
-      doc: 'Formata uma data no formato de escape JDBC `yyyy-mm-dd`.'
+      description: vscode.l10n.t('yyyy-mm-dd format'),
+      doc: vscode.l10n.t('Formats a date in the JDBC escape format `yyyy-mm-dd`.')
     }
   ],
   'java.lang.Boolean': [
@@ -569,22 +569,22 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'booleanValue',
       kind: vscode.CompletionItemKind.Method,
       signature: 'booleanValue(): boolean',
-      description: 'Valor primitivo',
-      doc: 'Retorna o valor deste objeto `Boolean` como uma primitiva `boolean`.'
+      description: vscode.l10n.t('Primitive value'),
+      doc: vscode.l10n.t('Returns the value of this `Boolean` as a primitive `boolean`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
       description: 'String "true"/"false"',
-      doc: 'Retorna um objeto `String` representando o valor deste `Boolean`.'
+      doc: vscode.l10n.t('Returns a `String` representing the value of this `Boolean`.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Igualdade',
-      doc: 'Retorna `true` se o argumento não é nulo e é um objeto `Boolean` com o mesmo valor.'
+      description: vscode.l10n.t('Equality'),
+      doc: vscode.l10n.t('Returns `true` if the argument is non-null and is a `Boolean` with the same value.')
     }
   ],
   'java.lang.Object': [
@@ -592,29 +592,29 @@ export const JAVA_STANDARD_LIBRARY: Record<string, JavaMember[]> = {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(): String',
-      description: 'Representação textual',
-      doc: 'Retorna uma representação em `String` do objeto.'
+      description: vscode.l10n.t('String representation'),
+      doc: vscode.l10n.t('Returns a `String` representation of the object.')
     },
     {
       name: 'equals',
       kind: vscode.CompletionItemKind.Method,
       signature: 'equals(Object): boolean',
-      description: 'Igualdade',
-      doc: 'Indica se algum outro objeto é "igual a" este.'
+      description: vscode.l10n.t('Equality'),
+      doc: vscode.l10n.t('Checks whether another object is equal to this one.')
     },
     {
       name: 'hashCode',
       kind: vscode.CompletionItemKind.Method,
       signature: 'hashCode(): int',
       description: 'Hash code',
-      doc: 'Retorna um valor de código hash para o objeto.'
+      doc: vscode.l10n.t('Returns a hash code for the object.')
     },
     {
       name: 'getClass',
       kind: vscode.CompletionItemKind.Method,
       signature: 'getClass(): Class<?>',
       description: 'Runtime class',
-      doc: 'Retorna a classe em tempo de execução deste `Object`.'
+      doc: vscode.l10n.t('Returns the runtime class of this `Object`.')
     }
   ]
 };
@@ -629,35 +629,35 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(boolean): Boolean',
       description: 'Boxing',
-      doc: 'Retorna uma instância de `Boolean` representando o valor `boolean` especificado.'
+      doc: vscode.l10n.t('Returns a `Boolean` representing the specified `boolean` value.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): Boolean',
       description: 'Parse "true"/"false"',
-      doc: 'Retorna um `Boolean` com valor `true` se o argumento string não for nulo e for igual a `"true"`.'
+      doc: vscode.l10n.t('Returns a `Boolean` with value `true` if the string argument is non-null and equals `"true"`.')
     },
     {
       name: 'parseBoolean',
       kind: vscode.CompletionItemKind.Method,
       signature: 'parseBoolean(String): boolean',
       description: 'Parse primitivo',
-      doc: 'Analisa o argumento string como um `boolean` primitivo.'
+      doc: vscode.l10n.t('Parses the string argument as a primitive `boolean`.')
     },
     {
       name: 'TRUE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'TRUE: Boolean',
       description: 'Constante true',
-      doc: 'O objeto `Boolean` correspondente ao valor primitivo `true`.'
+      doc: vscode.l10n.t('The `Boolean` object corresponding to primitive `true`.')
     },
     {
       name: 'FALSE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'FALSE: Boolean',
       description: 'Constante false',
-      doc: 'O objeto `Boolean` correspondente ao valor primitivo `false`.'
+      doc: vscode.l10n.t('The `Boolean` object corresponding to primitive `false`.')
     }
   ],
   Integer: [
@@ -666,42 +666,42 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(int): Integer',
       description: 'Boxing',
-      doc: 'Retorna uma instância de `Integer` representando o valor `int` especificado.'
+      doc: vscode.l10n.t('Returns an `Integer` representing the specified `int` value.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): Integer',
       description: 'Parse int',
-      doc: 'Retorna um objeto `Integer` contendo o valor da `String` especificada.'
+      doc: vscode.l10n.t('Returns an `Integer` containing the value of the supplied `String`.')
     },
     {
       name: 'parseInt',
       kind: vscode.CompletionItemKind.Method,
       signature: 'parseInt(String): int',
       description: 'Parse primitivo',
-      doc: 'Analisa o argumento string como um inteiro decimal com sinal.'
+      doc: vscode.l10n.t('Parses the string argument as a signed decimal integer.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(int): String',
-      description: 'Int para String',
-      doc: 'Retorna um objeto `String` representando o inteiro especificado.'
+      description: vscode.l10n.t('Int to String'),
+      doc: vscode.l10n.t('Returns a `String` representing the specified integer.')
     },
     {
       name: 'MAX_VALUE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'MAX_VALUE: int',
       description: '2^31-1',
-      doc: 'Constante contendo o valor máximo que um `int` pode ter (2³¹-1).'
+      doc: vscode.l10n.t('The largest possible `int` value (2³¹-1).')
     },
     {
       name: 'MIN_VALUE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'MIN_VALUE: int',
       description: '-2^31',
-      doc: 'Constante contendo o valor mínimo que um `int` pode ter (-2³¹).'
+      doc: vscode.l10n.t('The smallest possible `int` value (-2³¹).')
     }
   ],
   Long: [
@@ -710,42 +710,42 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(long): Long',
       description: 'Boxing',
-      doc: 'Retorna uma instância de `Long` representando o valor `long` especificado.'
+      doc: vscode.l10n.t('Returns a `Long` representing the specified `long` value.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): Long',
       description: 'Parse long',
-      doc: 'Retorna um objeto `Long` contendo o valor extraído da `String` especificada.'
+      doc: vscode.l10n.t('Returns a `Long` containing the value parsed from the supplied `String`.')
     },
     {
       name: 'parseLong',
       kind: vscode.CompletionItemKind.Method,
       signature: 'parseLong(String): long',
       description: 'Parse primitivo',
-      doc: 'Analisa o argumento string como um `long` decimal com sinal.'
+      doc: vscode.l10n.t('Parses the string argument as a signed decimal `long`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(long): String',
-      description: 'Long para String',
-      doc: 'Retorna um objeto `String` representando o `long` especificado.'
+      description: vscode.l10n.t('Long to String'),
+      doc: vscode.l10n.t('Returns a `String` representing the specified `long`.')
     },
     {
       name: 'MAX_VALUE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'MAX_VALUE: long',
       description: '2^63-1',
-      doc: 'Constante contendo o valor máximo que um `long` pode ter.'
+      doc: vscode.l10n.t('The largest possible `long` value.')
     },
     {
       name: 'MIN_VALUE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'MIN_VALUE: long',
       description: '-2^63',
-      doc: 'Constante contendo o valor mínimo que um `long` pode ter.'
+      doc: vscode.l10n.t('The smallest possible `long` value.')
     }
   ],
   Double: [
@@ -754,28 +754,28 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(double): Double',
       description: 'Boxing',
-      doc: 'Retorna uma instância de `Double` representando o valor `double` especificado.'
+      doc: vscode.l10n.t('Returns a `Double` representing the specified `double` value.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): Double',
       description: 'Parse double',
-      doc: 'Retorna um objeto `Double` contendo o valor `double` representado pela string.'
+      doc: vscode.l10n.t('Returns a `Double` containing the `double` value represented by the string.')
     },
     {
       name: 'parseDouble',
       kind: vscode.CompletionItemKind.Method,
       signature: 'parseDouble(String): double',
       description: 'Parse primitivo',
-      doc: 'Retorna um novo `double` inicializado com o valor representado pela `String`.'
+      doc: vscode.l10n.t('Returns a new `double` initialized with the value represented by the `String`.')
     },
     {
       name: 'toString',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toString(double): String',
-      description: 'Double para String',
-      doc: 'Retorna uma representação textual do argumento `double`.'
+      description: vscode.l10n.t('Double to String'),
+      doc: vscode.l10n.t('Returns a string representation of the `double` argument.')
     }
   ],
   Float: [
@@ -784,21 +784,21 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(float): Float',
       description: 'Boxing',
-      doc: 'Retorna uma instância de `Float` representando o valor `float` especificado.'
+      doc: vscode.l10n.t('Returns a `Float` representing the specified `float` value.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): Float',
       description: 'Parse float',
-      doc: 'Retorna um objeto `Float` contendo o valor `float` representado pela string.'
+      doc: vscode.l10n.t('Returns a `Float` containing the `float` value represented by the string.')
     },
     {
       name: 'parseFloat',
       kind: vscode.CompletionItemKind.Method,
       signature: 'parseFloat(String): float',
       description: 'Parse primitivo',
-      doc: 'Retorna um novo `float` inicializado com o valor representado pela `String`.'
+      doc: vscode.l10n.t('Returns a new `float` initialized with the value represented by the `String`.')
     }
   ],
   BigDecimal: [
@@ -806,50 +806,50 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(double): BigDecimal',
-      description: 'Cria a partir de double',
-      doc: 'Converte um `double` em um `BigDecimal` usando a representação textual canônica.'
+      description: vscode.l10n.t('Creates from a double'),
+      doc: vscode.l10n.t('Converts a `double` to a `BigDecimal` using its canonical string representation.')
     },
     {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(String): BigDecimal',
       description: 'Parse String',
-      doc: 'Converte um valor numérico em `BigDecimal`.'
+      doc: vscode.l10n.t('Converts a numeric value to `BigDecimal`.')
     },
     {
       name: 'ZERO',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'ZERO: BigDecimal',
       description: 'Constante 0',
-      doc: 'O valor 0, com uma escala de 0.'
+      doc: vscode.l10n.t('The value 0 with a scale of 0.')
     },
     {
       name: 'ONE',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'ONE: BigDecimal',
       description: 'Constante 1',
-      doc: 'O valor 1, com uma escala de 0.'
+      doc: vscode.l10n.t('The value 1 with a scale of 0.')
     },
     {
       name: 'TEN',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'TEN: BigDecimal',
       description: 'Constante 10',
-      doc: 'O valor 10, com uma escala de 0.'
+      doc: vscode.l10n.t('The value 10 with a scale of 0.')
     },
     {
       name: 'ROUND_HALF_UP',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'ROUND_HALF_UP: RoundingMode',
-      description: 'Arredondamento padrão',
-      doc: 'Modo de arredondamento para o vizinho mais próximo (arredonda para cima se equidistante).'
+      description: vscode.l10n.t('Standard rounding'),
+      doc: vscode.l10n.t('Rounds to the nearest value and rounds up when both values are equidistant.')
     },
     {
       name: 'ROUND_HALF_EVEN',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'ROUND_HALF_EVEN: RoundingMode',
-      description: 'Arredondamento bancário',
-      doc: 'Modo de arredondamento para o vizinho par mais próximo.'
+      description: vscode.l10n.t('Banker\'s rounding'),
+      doc: vscode.l10n.t('Rounds to the nearest value and chooses the even neighbor when tied.')
     }
   ],
   String: [
@@ -857,22 +857,22 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       name: 'valueOf',
       kind: vscode.CompletionItemKind.Method,
       signature: 'valueOf(Object): String',
-      description: 'Qualquer objeto para String',
-      doc: 'Retorna a representação em `String` do argumento `Object`.'
+      description: vscode.l10n.t('Converts any object to String'),
+      doc: vscode.l10n.t('Returns the `String` representation of the `Object` argument.')
     },
     {
       name: 'format',
       kind: vscode.CompletionItemKind.Method,
       signature: 'format(String, Object...): String',
       description: 'Format estilo printf',
-      doc: 'Retorna uma string formatada usando a máscara e argumentos especificados.'
+      doc: vscode.l10n.t('Returns a formatted string using the specified pattern and arguments.')
     },
     {
       name: 'join',
       kind: vscode.CompletionItemKind.Method,
       signature: 'join(CharSequence, Iterable): String',
-      description: 'Junta com delimitador',
-      doc: 'Retorna uma nova `String` composta de cópias dos elementos unidos pelo delimitador.'
+      description: vscode.l10n.t('Joins with a delimiter'),
+      doc: vscode.l10n.t('Returns a new `String` made of copies of the elements joined by the delimiter.')
     }
   ],
   Math: [
@@ -881,49 +881,49 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       kind: vscode.CompletionItemKind.Method,
       signature: 'round(double): long',
       description: 'Arredonda',
-      doc: 'Retorna o `long` mais próximo do argumento.'
+      doc: vscode.l10n.t('Returns the closest `long` to the argument.')
     },
     {
       name: 'floor',
       kind: vscode.CompletionItemKind.Method,
       signature: 'floor(double): double',
-      description: 'Chão',
-      doc: 'Retorna o maior valor (mais próximo do infinito positivo) menor ou igual ao argumento.'
+      description: vscode.l10n.t('Floor'),
+      doc: vscode.l10n.t('Returns the greatest value less than or equal to the argument.')
     },
     {
       name: 'ceil',
       kind: vscode.CompletionItemKind.Method,
       signature: 'ceil(double): double',
       description: 'Teto',
-      doc: 'Retorna o menor valor (mais próximo do infinito negativo) maior ou igual ao argumento.'
+      doc: vscode.l10n.t('Returns the least value greater than or equal to the argument.')
     },
     {
       name: 'abs',
       kind: vscode.CompletionItemKind.Method,
       signature: 'abs(double): double',
-      description: 'Valor absoluto',
-      doc: 'Retorna o valor absoluto de um valor `double`.'
+      description: vscode.l10n.t('Absolute value'),
+      doc: vscode.l10n.t('Returns the absolute value of a `double`.')
     },
     {
       name: 'max',
       kind: vscode.CompletionItemKind.Method,
       signature: 'max(double, double): double',
-      description: 'Máximo',
-      doc: 'Retorna o maior de dois valores numéricos.'
+      description: vscode.l10n.t('Maximum'),
+      doc: vscode.l10n.t('Returns the larger of two numeric values.')
     },
     {
       name: 'min',
       kind: vscode.CompletionItemKind.Method,
       signature: 'min(double, double): double',
-      description: 'Mínimo',
-      doc: 'Retorna o menor de dois valores numéricos.'
+      description: vscode.l10n.t('Minimum'),
+      doc: vscode.l10n.t('Returns the smaller of two numeric values.')
     },
     {
       name: 'PI',
       kind: vscode.CompletionItemKind.Constant,
       signature: 'PI: double',
       description: '3.14159...',
-      doc: 'O valor `double` mais próximo de pi, a razão entre a circunferência de um círculo e seu diâmetro.'
+      doc: vscode.l10n.t('The `double` closest to pi, the ratio of a circle\'s circumference to its diameter.')
     }
   ],
   DateUtils: [
@@ -931,36 +931,36 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       name: 'addDays',
       kind: vscode.CompletionItemKind.Method,
       signature: 'addDays(Date, int): Date',
-      description: 'Adiciona dias',
-      doc: 'Adiciona uma quantidade de dias a uma data retornando um novo objeto `Date`.'
+      description: vscode.l10n.t('Adds days'),
+      doc: vscode.l10n.t('Adds days to a date and returns a new `Date`.')
     },
     {
       name: 'addMonths',
       kind: vscode.CompletionItemKind.Method,
       signature: 'addMonths(Date, int): Date',
       description: 'Adiciona meses',
-      doc: 'Adiciona uma quantidade de meses a uma data retornando um novo objeto `Date`.'
+      doc: vscode.l10n.t('Adds months to a date and returns a new `Date`.')
     },
     {
       name: 'addYears',
       kind: vscode.CompletionItemKind.Method,
       signature: 'addYears(Date, int): Date',
       description: 'Adiciona anos',
-      doc: 'Adiciona uma quantidade de anos a uma data retornando um novo objeto `Date`.'
+      doc: vscode.l10n.t('Adds years to a date and returns a new `Date`.')
     },
     {
       name: 'toDate',
       kind: vscode.CompletionItemKind.Method,
       signature: 'toDate(String, String): Date',
-      description: 'Parse com formato',
-      doc: 'Converte uma `String` em `Date` utilizando o padrão especificado (ex.: `"dd/MM/yyyy"`).'
+      description: vscode.l10n.t('Parses with a pattern'),
+      doc: vscode.l10n.t('Converts a `String` to a `Date` using the supplied pattern (e.g. `"dd/MM/yyyy"`).')
     },
     {
       name: 'format',
       kind: vscode.CompletionItemKind.Method,
       signature: 'format(Date, String): String',
-      description: 'Formata data',
-      doc: 'Formata um objeto `Date` em `String` segundo a máscara informada.'
+      description: vscode.l10n.t('Formats a date'),
+      doc: vscode.l10n.t('Formats a `Date` as a `String` using the supplied pattern.')
     }
   ],
   JRExtendedUtils: [
@@ -968,15 +968,15 @@ export const JAVA_STATIC_MEMBERS: Record<string, JavaMember[]> = {
       name: 'formatCurrency',
       kind: vscode.CompletionItemKind.Method,
       signature: 'formatCurrency(Number, Locale): String',
-      description: 'Formata moeda',
-      doc: 'Formata um valor numérico como moeda para o `Locale` especificado.'
+      description: vscode.l10n.t('Formats currency'),
+      doc: vscode.l10n.t('Formats a numeric value as currency for the specified `Locale`.')
     },
     {
       name: 'formatNumber',
       kind: vscode.CompletionItemKind.Method,
       signature: 'formatNumber(Number, String, Locale): String',
-      description: 'Formata número',
-      doc: 'Formata um valor numérico usando a máscara e o `Locale` especificados.'
+      description: vscode.l10n.t('Formats a number'),
+      doc: vscode.l10n.t('Formats a numeric value using the supplied pattern and `Locale`.')
     }
   ]
 };

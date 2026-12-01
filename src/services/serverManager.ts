@@ -162,7 +162,7 @@ export class ServerManager implements vscode.Disposable {
   public async setActiveProfile(id: string): Promise<void> {
     const profile = this.getProfileById(id);
     if (!profile) {
-      throw new Error(`Perfil de servidor não encontrado (ID: ${id}).`);
+      throw new Error(vscode.l10n.t('Server profile not found (ID: {0}).', id));
     }
     await this.updateActiveProfileState(id);
     this._onDidChangeServers.fire();

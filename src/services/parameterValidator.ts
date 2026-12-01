@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as path from 'path';
 import {
   JrxmlField,
@@ -272,6 +273,7 @@ export class ParameterValidator {
       const matchedParam =
         paramByNormalizedName.get(fieldKey) ??
         paramByNormalizedName.get(fieldKey.replace(/^(?:f_|fld_)/, ''));
+      const parameterReference = matchedParam ? `$P{${matchedParam.name}}` : '';
 
       // 1. Verifica incompatibilidade entre tipo XML declarado e tipo JDBC sugerido
       if (
@@ -283,7 +285,7 @@ export class ParameterValidator {
           fieldName: field.name,
           status: 'Tipo incompatível',
           severity: 'error',
-          message: `Tipo no JRXML (${this.shortType(field.xmlDeclaredClass)}) difere do tipo JDBC (${this.shortType(field.jdbcSuggestedClass)})`
+          message: vscode.l10n.t('JRXML type ({0}) differs from JDBC type ({1})', this.shortType(field.xmlDeclaredClass), this.shortType(field.jdbcSuggestedClass))
         });
         continue;
       }
@@ -296,7 +298,12 @@ export class ParameterValidator {
             status: 'Tipo incompatível',
             severity: 'error',
             relatedParameter: matchedParam.name,
-            message: `Tipo do field (${this.shortType(fieldType)}) incompatível com parâmetro $P{${matchedParam.name}} (${this.shortType(matchedParam.className)})`
+            message: vscode.l10n.t(
+              'Field type ({0}) is incompatible with parameter {1} ({2})',
+              this.shortType(fieldType),
+              parameterReference,
+              this.shortType(matchedParam.className)
+            )
           });
           continue;
         }
@@ -312,7 +319,7 @@ export class ParameterValidator {
             status: 'Obrigatório',
             severity: 'warning',
             relatedParameter: matchedParam.name,
-            message: `Parâmetro associado $P{${matchedParam.name}} é obrigatório`
+            message: vscode.l10n.t('Associated parameter {0} is required', parameterReference)
           });
           continue;
         }
@@ -330,7 +337,7 @@ export class ParameterValidator {
             status: 'Obrigatório',
             severity: 'warning',
             relatedParameter: matchedParam.name,
-            message: `Coluna não nula vinculada ao parâmetro obrigatório $P{${matchedParam.name}}`
+            message: vscode.l10n.t('Non-null column linked to required parameter {0}', parameterReference)
           });
           continue;
         }
@@ -342,8 +349,8 @@ export class ParameterValidator {
         severity: 'ok',
         relatedParameter: matchedParam?.name,
         message: matchedParam
-          ? `Compatível com $P{${matchedParam.name}} (${this.shortType(matchedParam.className)})`
-          : `Tipo válido (${this.shortType(fieldType)})`
+          ? vscode.l10n.t('Compatible with {0} ({1})', parameterReference, this.shortType(matchedParam.className))
+          : vscode.l10n.t('Valid type ({0})', this.shortType(fieldType))
       });
     }
 

@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   if (window.monaco && window.monaco.__jasperMonacoLoaded) {
     return;
   }
@@ -392,7 +393,7 @@
     textareaEl.spellcheck = false;
     textareaEl.autocapitalize = 'off';
     textareaEl.autocomplete = 'off';
-    textareaEl.setAttribute('aria-label', 'Editor de Expressão JasperReports');
+    textareaEl.setAttribute('aria-label', t('JasperReports Expression Editor'));
     textareaEl.value = opts.value || '';
 
     // Suggest Widget (Autocomplete Popup)

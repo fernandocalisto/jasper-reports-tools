@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   var vscode = acquireVsCodeApi();
 
   var historyTitle = document.getElementById('historyTitle');
@@ -24,9 +25,9 @@
   function formatStatusLabel(status) {
     switch (status) {
       case 'SUCCESS':
-        return '✓ Sucesso';
+        return t('✓ Success');
       case 'FAILED':
-        return '✗ Erro';
+        return t('✗ Error');
       case 'RUNNING':
         return '⏳ Running';
       case 'CANCELLED':
@@ -80,11 +81,11 @@
     currentLimit = data.limit || 50;
 
     if (data.job) {
-      historyTitle.textContent = 'Histórico de Execuções: ' + data.job.name;
+      historyTitle.textContent = t('Execution History: ') + data.job.name;
       historySubtitle.textContent =
         'Report Unit: ' +
         data.job.reportUnitUri +
-        ' • Formato: ' +
+        t(' • Format: ') +
         data.job.outputFormat +
         ' • Timezone: ' +
         (data.timezone || 'America/Sao_Paulo');
@@ -98,7 +99,7 @@
     paginationInfo.textContent =
       'Exibindo ' +
       executions.length +
-      ' execução(ões) (offset ' +
+      t(' execution(s) (offset ') +
       currentOffset +
       ', limite ' +
       currentLimit +
@@ -112,7 +113,7 @@
       td.style.padding = '24px';
       td.style.color = 'var(--vscode-descriptionForeground)';
       td.textContent =
-        'Nenhuma execução registrada para este agendamento. Clique em "▶ Executar Agora" para disparar uma execução.';
+        t('No executions recorded for this schedule. Click "▶ Run Now" to start an execution.');
       tr.appendChild(td);
       executionsTableBody.appendChild(tr);
       return;
@@ -156,7 +157,7 @@
         var dlBtn = document.createElement('button');
         dlBtn.type = 'button';
         dlBtn.className = 'btn btn-secondary btn-sm';
-        dlBtn.textContent = '⬇ Baixar Output';
+        dlBtn.textContent = t('⬇ Download Output');
         dlBtn.addEventListener('click', function () {
           vscode.postMessage({
             command: 'downloadOutput',
@@ -177,7 +178,7 @@
         errSpan.title = exec.errorMessage;
         errSpan.textContent = exec.errorMessage;
         errSpan.addEventListener('click', function () {
-          openDetailsModal('Erro na Execução #' + exec.id, function (container) {
+          openDetailsModal(t('Error in Execution #') + exec.id, function (container) {
             var pre = document.createElement('pre');
             pre.className = 'stack-trace-box';
             pre.textContent = exec.errorMessage;
@@ -198,12 +199,12 @@
       paramBtn.type = 'button';
       paramBtn.className = 'btn btn-secondary btn-sm';
       paramBtn.textContent = '{ } (' + paramKeys.length + ')';
-      paramBtn.title = 'Ver parâmetros utilizados nesta execução';
+      paramBtn.title = t('View the parameters used in this execution');
       paramBtn.addEventListener('click', function () {
-        openDetailsModal('Parâmetros — Execução #' + exec.id, function (container) {
+        openDetailsModal(t('Parameters — Execution #') + exec.id, function (container) {
           if (paramKeys.length === 0) {
             var p = document.createElement('p');
-            p.textContent = 'Nenhum parâmetro específico enviado nesta execução.';
+            p.textContent = t('No parameters were supplied for this execution.');
             container.appendChild(p);
             return;
           }
@@ -235,7 +236,7 @@
         var cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
         cancelBtn.className = 'btn btn-danger btn-sm';
-        cancelBtn.textContent = '⏸ Cancelar';
+        cancelBtn.textContent = t('⏸ Cancel');
         cancelBtn.addEventListener('click', function () {
           vscode.postMessage({
             command: 'cancelExecution',
@@ -249,7 +250,7 @@
         infoBtn.className = 'btn btn-secondary btn-sm';
         infoBtn.textContent = 'Detalhes';
         infoBtn.addEventListener('click', function () {
-          openDetailsModal('Detalhes da Execução #' + exec.id, function (container) {
+          openDetailsModal(t('Execution Details #') + exec.id, function (container) {
             var pre = document.createElement('pre');
             pre.className = 'stack-trace-box';
             pre.textContent = JSON.stringify(exec, null, 2);
@@ -273,7 +274,7 @@
     if (msg.command === 'executionsLoaded') {
       renderExecutions(msg);
     } else if (msg.command === 'executionsError') {
-      errorBanner.textContent = msg.message || 'Erro ao carregar histórico de execuções.';
+      errorBanner.textContent = msg.message || t('Could not load execution history.');
       errorBanner.classList.remove('hidden');
     }
   });

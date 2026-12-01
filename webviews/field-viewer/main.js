@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   const reportTitleEl = document.getElementById('reportTitle');
@@ -28,7 +29,7 @@
       connectionLabelEl.textContent = connectionName;
     } else {
       connDotEl.classList.remove('active');
-      connectionLabelEl.textContent = 'Nenhuma Conexão';
+      connectionLabelEl.textContent = t('No Connection');
     }
   }
 
@@ -50,7 +51,7 @@
     if (toastTimeout) {
       clearTimeout(toastTimeout);
     }
-    toastBannerEl.textContent = 'Copiado para a área de transferência: ' + text;
+    toastBannerEl.textContent = t('Copied to the clipboard: ') + text;
     toastBannerEl.classList.remove('hidden');
     toastTimeout = setTimeout(function () {
       toastBannerEl.classList.add('hidden');
@@ -66,13 +67,20 @@
       .replace(/'/g, '&#39;');
   }
 
+  function validationLabel(status) {
+    if (status === 'Obrigatório') return t('Required');
+    if (status === 'Tipo incompatível') return t('Type mismatch');
+    return status;
+  }
+
   function renderValidationBadge(field) {
     if (!validationEnabled) {
-      return '<span class="validation-badge validation-disabled" title="Validação desativada nas configurações">—</span>';
+      return '<span class="validation-badge validation-disabled" title="' +
+        escapeHtml(t('Validation disabled in settings')) + '">—</span>';
     }
     const status = field.validationStatus || 'OK';
     const severity = field.validationSeverity || (status === 'OK' ? 'ok' : status === 'Obrigatório' ? 'warning' : 'error');
-    const message = field.validationMessage || status;
+    const message = field.validationMessage || validationLabel(status);
 
     let cssClass = 'validation-ok';
     if (severity === 'error' || status === 'Tipo incompatível') {
@@ -87,7 +95,7 @@
       '" title="' +
       escapeHtml(message) +
       '">' +
-      escapeHtml(status) +
+      escapeHtml(validationLabel(status)) +
       '</span>'
     );
   }
@@ -117,15 +125,15 @@
     if (errors > 0 || warnings > 0) {
       const parts = [];
       if (errors > 0) {
-        parts.push(errors + (errors === 1 ? ' incompatível' : ' incompatíveis'));
+        parts.push(errors + (errors === 1 ? t(' incompatible') : t(' incompatible fields')));
       }
       if (warnings > 0) {
-        parts.push(warnings + (warnings === 1 ? ' obrigatório' : ' obrigatórios'));
+        parts.push(warnings + (warnings === 1 ? t(' required') : t(' required fields')));
       }
       validationSummaryBadgeEl.textContent = '⚠ ' + parts.join(', ');
       validationSummaryBadgeEl.classList.add(errors > 0 ? 'tag-error' : 'tag-warning');
     } else {
-      validationSummaryBadgeEl.textContent = '✓ Validação: OK';
+      validationSummaryBadgeEl.textContent = t('✓ Validation: OK');
       validationSummaryBadgeEl.classList.add('tag-ok');
     }
   }
@@ -141,28 +149,32 @@
         (f.javaClass && f.javaClass.toLowerCase().includes(query)) ||
         (f.jdbcType && f.jdbcType.toLowerCase().includes(query)) ||
         (f.description && f.description.toLowerCase().includes(query)) ||
-        (f.validationStatus && f.validationStatus.toLowerCase().includes(query))
+        (f.validationStatus && (f.validationStatus.toLowerCase().includes(query) ||
+          validationLabel(f.validationStatus).toLowerCase().includes(query)))
       );
     });
 
     fieldCountLabelEl.textContent =
       filtered.length === allFields.length
-        ? allFields.length + ' campo(s)'
-        : filtered.length + ' de ' + allFields.length + ' campo(s)';
+        ? t('{0} field(s)', allFields.length)
+        : t('{0} of {1} field(s)', filtered.length, allFields.length);
 
     updateValidationSummary();
 
     if (filtered.length === 0) {
       fieldsTableBodyEl.innerHTML =
-        '<tr><td colspan="6" class="empty-state">Nenhum campo encontrado.</td></tr>';
+        '<tr><td colspan="6" class="empty-state">' + escapeHtml(t('No fields found.')) + '</td></tr>';
       return;
     }
 
     fieldsTableBodyEl.innerHTML = filtered
       .map(function (f) {
+        const reference = '$F{' + f.name + '}';
         const sourceBadge =
           f.source === 'jdbc'
-            ? '<span class="badge-source" title="Coluna retornada pelo banco, ainda não declarada no .jrxml">Novo no SQL</span>'
+            ? '<span class="badge-source" title="' +
+              escapeHtml(t('Database column not declared in the .jrxml file')) + '">' +
+              escapeHtml(t('New in SQL')) + '</span>'
             : '';
         const descHtml = f.description
           ? '<span class="field-desc">' + escapeHtml(f.description) + '</span>'
@@ -171,9 +183,9 @@
         return (
           '<tr class="field-row" data-field="' +
           escapeHtml(f.name) +
-          '" title="Clique para copiar $F{' +
-          escapeHtml(f.name) +
-          '}">' +
+          '" title="' +
+          escapeHtml(t('Click to copy {0}', reference)) +
+          '">' +
           '<td class="field-name-cell">' +
           escapeHtml(f.name) +
           sourceBadge +
@@ -194,14 +206,14 @@
           '<td class="col-actions">' +
           '<button type="button" class="btn-small btn-copy-expr" data-field="' +
           escapeHtml(f.name) +
-          '" title="Copiar $F{' +
-          escapeHtml(f.name) +
-          '}">$F{}</button> ' +
+          '" title="' +
+          escapeHtml(t('Copy {0}', reference)) +
+          '">$F{}</button> ' +
           '<button type="button" class="btn-small btn-copy-xml" data-field="' +
           escapeHtml(f.name) +
           '" data-class="' +
           escapeHtml(f.javaClass) +
-          '" title="Copiar tag XML <field>">&lt;field&gt;</button>' +
+          '" title="' + escapeHtml(t('Copy the <field> XML tag')) + '">&lt;field&gt;</button>' +
           '</td>' +
           '</tr>'
         );
@@ -280,13 +292,13 @@
           inspectionBadgeEl.textContent =
             'Origem: XML + Metadados JDBC (' + (data.executionTimeMs || 0) + 'ms)';
         } else {
-          inspectionBadgeEl.textContent = 'Origem: XML Estático';
+          inspectionBadgeEl.textContent = t('Source: Static XML');
         }
 
         queryCodeEl.textContent =
           data.queryString && data.queryString.trim().length > 0
             ? data.queryString
-            : 'Nenhuma query SQL (<queryString>) definida neste relatório.';
+            : t('This report has no SQL query (<queryString>).');
 
         showStatus('', 'info', false);
         renderTable();
@@ -308,7 +320,7 @@
       }
 
       case 'showError': {
-        showStatus(message.message || 'Erro ao analisar campos.', 'error', true);
+        showStatus(message.message || t('Could not analyze fields.'), 'error', true);
         break;
       }
 

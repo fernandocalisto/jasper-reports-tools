@@ -167,12 +167,12 @@ export class ServerSearchController implements vscode.Disposable {
 
     const clearButton: vscode.QuickInputButton = {
       iconPath: new vscode.ThemeIcon('close'),
-      tooltip: 'Limpar busca (×)'
+      tooltip: vscode.l10n.t('Clear search (×)')
     };
 
-    quickPick.title = 'Buscar no JasperServer (Client-Side)';
+    quickPick.title = vscode.l10n.t('Search JasperServer (Client-Side)');
     quickPick.placeholder =
-      'Digite nome, caminho ou tipo (ex: Atendimento, /reports, jrxml) — ESC ou × para limpar';
+      vscode.l10n.t('Enter a name, path, or type (e.g. Atendimento, /reports, jrxml) — press Esc or × to clear');
     quickPick.matchOnDescription = true;
     quickPick.matchOnDetail = true;
     quickPick.value = this.currentQuery;
@@ -260,7 +260,7 @@ export class ServerSearchController implements vscode.Disposable {
 
     if (trimmed && this.outputChannel) {
       this.outputChannel.appendLine(
-        `[JasperServer Search] Filtro "${trimmed}" aplicado em ${elapsedMs.toFixed(2)}ms (${matchCount} resultado(s) em memória).`
+        vscode.l10n.t('[JasperServer Search] Applied filter "{0}" in {1}ms ({2} result(s) in memory).', trimmed, elapsedMs.toFixed(2), matchCount)
       );
     }
   }
@@ -288,8 +288,8 @@ export class ServerSearchController implements vscode.Disposable {
     if (allLoaded.length === 0) {
       quickPick.items = [
         {
-          label: '$(info) Nenhum recurso carregado em memória ainda',
-          description: 'Expanda um servidor na árvore JasperServer Explorer para carregar recursos',
+          label: vscode.l10n.t('$(info) No resources have been loaded yet'),
+          description: vscode.l10n.t('Expand a server in JasperServer Explorer to load its resources'),
           alwaysShow: true
         }
       ];
@@ -301,7 +301,7 @@ export class ServerSearchController implements vscode.Disposable {
 
     quickPick.items = slice.map((res) => {
       const icon = ServerSearchController.getIconForType(res.resourceType);
-      const highlightedDetail = trimmed ? `<mark>${trimmed}</mark> em ${res.uri}` : res.uri;
+      const highlightedDetail = trimmed ? vscode.l10n.t('<mark>{0}</mark> in {1}', trimmed, res.uri) : res.uri;
       return {
         label: `${icon} ${res.name}`,
         description: `[${res.resourceType}] ${res.serverName}`,

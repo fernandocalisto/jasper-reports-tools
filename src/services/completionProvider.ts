@@ -53,9 +53,7 @@ export class JasperCompletionProvider implements vscode.CompletionItemProvider {
             ? `${item.className} • ${item.description}`
             : item.className;
           ci.documentation = new vscode.MarkdownString(
-            `\`\`\`xml\n${exprText}\n\`\`\`\n\n**Tipo:** \`${item.className}\`${
-              item.description ? `\n\n${item.description}` : ''
-            }`
+            vscode.l10n.t('```xml\n{0}\n```\n\n**Type:** `{1}`{2}', exprText, item.className, item.description ? `\n\n${item.description}` : '')
           );
           ci.range = replaceRange;
           ci.filterText = `${exprText} ${item.name}`;
@@ -94,7 +92,7 @@ export class JasperCompletionProvider implements vscode.CompletionItemProvider {
             ? `${item.className} • ${item.description}`
             : item.className;
           ci.documentation = new vscode.MarkdownString(
-            `\`\`\`xml\n${exprText}\n\`\`\`\n\n**Tipo:** \`${item.className}\``
+            vscode.l10n.t('```xml\n{0}\n```\n\n**Type:** `{1}`', exprText, item.className)
           );
           ci.range = replaceRange;
           ci.filterText = `${exprText} ${item.name}`;
@@ -156,7 +154,7 @@ export class JasperCompletionProvider implements vscode.CompletionItemProvider {
       const ci = new vscode.CompletionItem(m.name, m.kind);
       ci.detail = `${m.signature} — ${m.description}`;
       ci.documentation = new vscode.MarkdownString(
-        `**${m.signature}**\n\n${m.doc}\n\n*Tipo base:* \`${type}\``
+        vscode.l10n.t('**{0}**\n\n{1}\n\n*Base type:* `{2}`', m.signature, m.doc, type)
       );
       ci.filterText = m.name;
       ci.sortText = `${isPrefixMatch ? '0' : '1'}_${String(idx).padStart(2, '0')}_${m.name}`;

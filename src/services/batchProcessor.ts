@@ -1,3 +1,4 @@
+import { localize } from './localize';
 import * as fs from 'fs';
 import * as path from 'path';
 import { DatabaseProfile } from '../models/database';
@@ -302,7 +303,7 @@ export class BatchProcessor {
         } catch (error) {
           const elapsed = Date.now() - itemStart;
           const errorMessage =
-            error instanceof Error ? error.message : 'Erro desconhecido ao processar relatório.';
+            error instanceof Error ? error.message : localize('An unknown error occurred while processing the report.');
           const itemResult: BatchItemResult = {
             inputPath: filePath,
             success: false,

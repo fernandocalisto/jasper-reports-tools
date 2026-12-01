@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{uiLanguage}}">
 <head>
   <meta charset="UTF-8" />
   <meta
@@ -9,63 +9,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jasper Preview</title>
   <link rel="stylesheet" href="{{styleUri}}" />
+  <meta name="jasper-l10n" content="{{l10nData}}">
 </head>
 <body data-worker-src="{{pdfWorkerUri}}">
-  <div id="loadingBar" class="loading-bar hidden" role="progressbar" aria-label="Processando relatório">
+  <div id="loadingBar" class="loading-bar hidden" role="progressbar" aria-label="{{l10n:Processing report}}">
     <div class="loading-bar-progress"></div>
   </div>
 
   <header class="toolbar-container">
     <div class="toolbar-main">
       <div class="toolbar-group toolbar-actions">
-        <button type="button" id="refreshBtn" class="btn btn-primary" title="Compilar e preencher relatório com os parâmetros atuais">
-          Atualizar
+        <button type="button" id="refreshBtn" class="btn btn-primary" title="{{l10n:Compile and fill the report with the current parameters}}">
+          {{l10n:Refresh}}
         </button>
-        <button type="button" id="exportPdfBtn" class="btn btn-secondary" title="Salvar PDF em disco">
-          Exportar PDF
+        <button type="button" id="exportPdfBtn" class="btn btn-secondary" title="{{l10n:Save PDF to disk}}">
+          {{l10n:Export PDF}}
         </button>
-        <button type="button" id="exportJasperBtn" class="btn btn-secondary" title="Compilar e exportar binário .jasper">
-          Exportar .jasper
+        <button type="button" id="exportJasperBtn" class="btn btn-secondary" title="{{l10n:Compile and export a .jasper binary}}">
+          {{l10n:Export .jasper}}
         </button>
-        <button type="button" id="toggleParamsBtn" class="btn btn-secondary" aria-expanded="true" title="Mostrar ou ocultar formulário de parâmetros">
-          Parâmetros (<span id="paramCount">0</span>)
+        <button type="button" id="toggleParamsBtn" class="btn btn-secondary" aria-expanded="true" title="{{l10n:Show or hide the parameter form}}">
+          {{l10n:Parameters (}}<span id="paramCount">0</span>)
         </button>
-        <button type="button" id="validationBadge" class="validation-header-badge hidden" title="Clique para abrir/fechar o painel lateral de validação">
+        <button type="button" id="validationBadge" class="validation-header-badge hidden" title="{{l10n:Toggle the validation sidebar}}">
           <span id="validationBadgeIcon" class="validation-badge-icon">&#9888;</span>
-          <span id="validationBadgeText">0 erros</span>
+          <span id="validationBadgeText">{{l10n:0 errors}}</span>
         </button>
-        <button type="button" id="validateNowBtn" class="btn btn-secondary btn-compact" title="Executar validação completa dos parâmetros sob demanda">
-          Validar Agora
+        <button type="button" id="validateNowBtn" class="btn btn-secondary btn-compact" title="{{l10n:Run full parameter validation on demand}}">
+          {{l10n:Validate Now}}
         </button>
-        <label class="checkbox-inline" title="Recarregar visualização automaticamente ao salvar o arquivo .jrxml (Ctrl+S)">
+        <label class="checkbox-inline" title="{{l10n:Reload the preview automatically when the .jrxml file is saved (Ctrl+S)}}">
           <input type="checkbox" id="autoReloadToggle" checked />
-          <span>Auto-reload ao salvar</span>
+          <span>{{l10n:Reload on Save}}</span>
         </label>
       </div>
 
       <div class="toolbar-group toolbar-viewer-controls">
-        <div class="control-cluster" aria-label="Paginação">
-          <button type="button" id="prevPageBtn" class="btn btn-icon" title="Página Anterior" disabled>
+        <div class="control-cluster" aria-label="{{l10n:Pagination}}">
+          <button type="button" id="prevPageBtn" class="btn btn-icon" title="{{l10n:Previous Page}}" disabled>
             &#9664;
           </button>
-          <span id="pageIndicator" class="toolbar-label">Página 0 de 0</span>
-          <button type="button" id="nextPageBtn" class="btn btn-icon" title="Próxima Página" disabled>
+          <span id="pageIndicator" class="toolbar-label">{{l10n:Page 0 of 0}}</span>
+          <button type="button" id="nextPageBtn" class="btn btn-icon" title="{{l10n:Next Page}}" disabled>
             &#9654;
           </button>
         </div>
 
         <span class="toolbar-divider" aria-hidden="true"></span>
 
-        <div class="control-cluster" aria-label="Controles de Zoom">
-          <button type="button" id="zoomOutBtn" class="btn btn-icon" title="Diminuir Zoom (-)" disabled>
+        <div class="control-cluster" aria-label="{{l10n:Zoom Controls}}">
+          <button type="button" id="zoomOutBtn" class="btn btn-icon" title="{{l10n:Zoom Out (-)}}" disabled>
             &minus;
           </button>
           <span id="zoomIndicator" class="toolbar-label zoom-label">100%</span>
-          <button type="button" id="zoomInBtn" class="btn btn-icon" title="Aumentar Zoom (+)" disabled>
+          <button type="button" id="zoomInBtn" class="btn btn-icon" title="{{l10n:Zoom In (+)}}" disabled>
             &#43;
           </button>
-          <button type="button" id="fitWidthBtn" class="btn btn-secondary btn-compact" title="Ajustar à Largura" disabled>
-            Ajustar à Largura
+          <button type="button" id="fitWidthBtn" class="btn btn-secondary btn-compact" title="{{l10n:Fit Width}}" disabled>
+            {{l10n:Fit Width}}
           </button>
           <button type="button" id="resetZoomBtn" class="btn btn-secondary btn-compact" title="Zoom 100%" disabled>
             100%
@@ -75,15 +76,15 @@
     </div>
 
     <div class="toolbar-meta">
-      <span id="reportTitleLabel" class="meta-item">Relatório: —</span>
-      <span id="connectionStatusLabel" class="meta-item">Conexão: —</span>
+      <span id="reportTitleLabel" class="meta-item">{{l10n:Report: —}}</span>
+      <span id="connectionStatusLabel" class="meta-item">{{l10n:Connection: —}}</span>
       <span id="executionStatsLabel" class="meta-item hidden"></span>
     </div>
 
-    <section id="paramsSection" class="params-section" aria-label="Parâmetros do Relatório">
+    <section id="paramsSection" class="params-section" aria-label="{{l10n:Report Parameters}}">
       <form id="paramsForm" class="params-grid" novalidate></form>
       <div id="emptyParamsHint" class="empty-params-hint hidden">
-        Nenhum parâmetro de usuário detectado neste relatório (.jrxml).
+        {{l10n:No user parameters found in this report (.jrxml).}}
       </div>
     </section>
   </header>
@@ -95,9 +96,9 @@
     </div>
     <div class="status-banner-actions">
       <button type="button" id="openLogBtn" class="btn btn-secondary btn-compact hidden">
-        Ver Log
+        {{l10n:View Log}}
       </button>
-      <button type="button" id="dismissBannerBtn" class="btn btn-icon" title="Fechar aviso">
+      <button type="button" id="dismissBannerBtn" class="btn btn-icon" title="{{l10n:Dismiss alert}}">
         &times;
       </button>
     </div>
@@ -106,35 +107,35 @@
   <div class="preview-body-container">
     <main id="viewerViewport" class="viewer-viewport">
       <div id="emptyState" class="empty-state">
-        <p id="emptyStateText">Preparando visualização do relatório...</p>
+        <p id="emptyStateText">{{l10n:Preparing the report preview...}}</p>
       </div>
       <div id="canvasWrapper" class="canvas-wrapper hidden">
         <canvas id="pdfCanvas"></canvas>
       </div>
     </main>
 
-    <aside id="validationSidePanel" class="validation-side-panel hidden" aria-label="Painel Lateral de Validação">
+    <aside id="validationSidePanel" class="validation-side-panel hidden" aria-label="{{l10n:Validation Sidebar}}">
       <div class="validation-panel-header">
-        <strong class="validation-panel-title">Validação de Parâmetros</strong>
-        <button type="button" id="closeValidationPanelBtn" class="btn btn-icon" title="Fechar painel de validação">
+        <strong class="validation-panel-title">{{l10n:Parameter Validation}}</strong>
+        <button type="button" id="closeValidationPanelBtn" class="btn btn-icon" title="{{l10n:Close the validation panel}}">
           &times;
         </button>
       </div>
       <div class="validation-panel-body">
         <div id="validationEmptyHint" class="validation-empty-hint">
-          Nenhum erro ou aviso de validação.
+          {{l10n:No validation errors or warnings.}}
         </div>
 
         <div id="validationErrorsGroup" class="validation-group hidden">
           <div class="validation-group-header validation-group-errors">
-            <span>Erros (<span id="validationErrorsCount">0</span>)</span>
+            <span>{{l10n:Errors (}}<span id="validationErrorsCount">0</span>)</span>
           </div>
           <ul id="validationErrorsList" class="validation-list"></ul>
         </div>
 
         <div id="validationWarningsGroup" class="validation-group hidden">
           <div class="validation-group-header validation-group-warnings">
-            <span>Avisos (<span id="validationWarningsCount">0</span>)</span>
+            <span>{{l10n:Warnings (}}<span id="validationWarningsCount">0</span>)</span>
           </div>
           <ul id="validationWarningsList" class="validation-list"></ul>
         </div>
@@ -142,6 +143,7 @@
     </aside>
   </div>
 
+  <script src="{{l10nUri}}"></script>
   <script src="{{pdfJsUri}}"></script>
   <script src="{{scriptUri}}"></script>
 </body>

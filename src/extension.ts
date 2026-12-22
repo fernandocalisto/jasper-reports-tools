@@ -47,9 +47,9 @@ async function updateStatusBar(
   if (activeProfile) {
     item.text = `$(database) Jasper: ${activeProfile.name}`;
   } else {
-    item.text = '$(database) Jasper: Nenhuma Conexão';
+    item.text = vscode.l10n.t('$(database) Jasper: No Connection');
   }
-  item.tooltip = 'Clique para alternar a conexão de banco de dados ativa';
+  item.tooltip = vscode.l10n.t('Click to switch the active database connection');
   item.show();
 }
 

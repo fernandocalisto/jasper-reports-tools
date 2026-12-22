@@ -192,9 +192,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           ? `${item.className} • ${item.description}`
           : item.className;
         ci.documentation = new vscode.MarkdownString(
-          `\`\`\`groovy\n${exprText}\n\`\`\`\n\n**Tipo:** \`${item.className}\`${
-            item.description ? `\n\n${item.description}` : ''
-          }`
+          vscode.l10n.t('```groovy\n{0}\n```\n\n**Type:** `{1}`{2}', exprText, item.className, item.description ? `\n\n${item.description}` : '')
         );
         ci.range = replaceRange;
         ci.filterText = `${exprText} ${item.name}`;
@@ -307,9 +305,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
       );
       ci.detail = `${m.signature} — ${m.description}`;
       ci.documentation = new vscode.MarkdownString(
-        `**${m.signature}**\n\n${m.doc}\n\n*Tipo receptor:* \`${type}\`${
-          m.isGroovyOnly ? ' • *Groovy GDK*' : ''
-        }`
+        vscode.l10n.t('**{0}**\n\n{1}\n\n*Receiver type:* `{2}`{3}', m.signature, m.doc, type, m.isGroovyOnly ? ' • *Groovy GDK*' : '')
       );
       ci.filterText = m.name;
       ci.sortText = `${isPrefixMatch ? '0' : '1'}_${m.isGroovyOnly ? '1' : '0'}_${String(
@@ -400,9 +396,9 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
     for (const clsName of getStaticClassNames()) {
       if (!normalizedPrefix || clsName.toLowerCase().startsWith(normalizedPrefix)) {
         const ci = new vscode.CompletionItem(clsName, vscode.CompletionItemKind.Class);
-        ci.detail = `Classe utilitária Java/Jasper (${clsName})`;
+        ci.detail = vscode.l10n.t('Java/Jasper utility class ({0})', clsName);
         ci.documentation = new vscode.MarkdownString(
-          `Digite \`${clsName}.\` para listar métodos e constantes estáticas.`
+          vscode.l10n.t('Type `{0}.` to list static methods and constants.', clsName)
         );
         ci.range = replaceRange;
         ci.sortText = `02_cls_${clsName}`;
@@ -480,7 +476,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
             detail: item.className,
             documentation: item.description
               ? `${item.description} (${item.className})`
-              : `Tipo: ${item.className}`,
+              : vscode.l10n.t('Type: {0}', item.className),
             sortText: `0_${item.name}`,
             filterText: `${refText} ${item.name}`,
             replaceStartOffset,
@@ -516,7 +512,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
             detail: item.className,
             documentation: item.description
               ? `${item.description} (${item.className})`
-              : `Tipo: ${item.className}`,
+              : vscode.l10n.t('Type: {0}', item.className),
             sortText: `${sortPrefix}_${item.name}`,
             filterText: `${refText} ${item.name}`,
             replaceStartOffset,
@@ -581,9 +577,9 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
             insertText: m.insertText || (m.signature.includes('()') ? `${m.name}()` : m.name),
             kind: m.kind === vscode.CompletionItemKind.Property ? 'property' : 'method',
             detail: `${m.signature}${m.isGroovyOnly ? ' [Groovy]' : ''}`,
-            documentation: `${m.description} — ${m.doc} (Tipo: ${normalizeJavaTypeName(
+            documentation: vscode.l10n.t('{0} — {1} (Type: {2})', m.description, m.doc, normalizeJavaTypeName(
               inferredType
-            )})`,
+            )),
             sortText: `${m.isGroovyOnly ? '1' : '0'}_${String(idx).padStart(2, '0')}_${m.name}`,
             replaceStartOffset,
             replaceEndOffset: safeOffset,
@@ -607,7 +603,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           insertText: snip.expansion,
           kind: 'snippet',
           detail: snip.label,
-          documentation: `${snip.description}\nExpande para: ${snip.expansion}`,
+          documentation: vscode.l10n.t('{0}\nExpands to: {1}', snip.description, snip.expansion),
           sortText: `00_snip_${snip.prefix}`,
           replaceStartOffset,
           replaceEndOffset: safeOffset
@@ -623,7 +619,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           insertText: refText,
           kind: 'field',
           detail: f.className,
-          documentation: f.description || `Campo do relatório (${f.className})`,
+          documentation: f.description || vscode.l10n.t('Report field ({0})', f.className),
           sortText: `01_field_${f.name}`,
           replaceStartOffset,
           replaceEndOffset: safeOffset
@@ -639,7 +635,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           insertText: refText,
           kind: 'parameter',
           detail: p.className,
-          documentation: p.description || `Parâmetro do relatório (${p.className})`,
+          documentation: p.description || vscode.l10n.t('Report parameter ({0})', p.className),
           sortText: `02_param_${p.name}`,
           replaceStartOffset,
           replaceEndOffset: safeOffset
@@ -655,7 +651,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           insertText: refText,
           kind: 'variable',
           detail: v.className,
-          documentation: v.description || `Variável do relatório (${v.className})`,
+          documentation: v.description || vscode.l10n.t('Report variable ({0})', v.className),
           sortText: `03_var_${v.name}`,
           replaceStartOffset,
           replaceEndOffset: safeOffset
@@ -688,7 +684,7 @@ export class ExpressionCompletionProvider implements vscode.CompletionItemProvid
           insertText: `${clsName}.`,
           kind: 'class',
           detail: `Classe Java/Jasper (${clsName})`,
-          documentation: `Acesso a membros estáticos de ${clsName}.`,
+          documentation: vscode.l10n.t('Access static members of {0}.', clsName),
           sortText: `05_cls_${clsName}`,
           replaceStartOffset,
           replaceEndOffset: safeOffset

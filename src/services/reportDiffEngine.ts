@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -1462,7 +1463,7 @@ export class ReportDiffEngine {
             path: nodeB.xpath || nodeA.xpath,
             category,
             elementName: nodeA.tagName,
-            description: `Conteúdo de <${nodeA.tagName}> alterado`,
+            description: vscode.l10n.t('Content of <{0}> changed', nodeA.tagName),
             oldValue: nodeA.textContent,
             newValue: nodeB.textContent,
             lineA: nodeA.startLine,
@@ -1630,7 +1631,7 @@ export class ReportDiffEngine {
     filePath: string
   ): Promise<{ content: string; size: number }> {
     if (!fs.existsSync(filePath)) {
-      throw new Error(`Arquivo não encontrado: "${filePath}"`);
+      throw new Error(vscode.l10n.t('File not found: "{0}"', filePath));
     }
 
     const stat = await fs.promises.stat(filePath);
@@ -1698,7 +1699,7 @@ export class ReportDiffEngine {
       const res = await runner.decompileReport(jasperPath, tempOut);
       const targetXmlPath = res.outputFile || tempOut;
       if (!fs.existsSync(targetXmlPath)) {
-        throw new Error(`Falha ao obter JRXML descompilado de "${path.basename(jasperPath)}".`);
+        throw new Error(vscode.l10n.t('Could not retrieve decompiled JRXML from "{0}".', path.basename(jasperPath)));
       }
       return await fs.promises.readFile(targetXmlPath, 'utf8');
     } finally {
@@ -1726,15 +1727,15 @@ export class ReportDiffEngine {
       : result.changes;
 
     const categoryLabels: Record<DiffCategory, string> = {
-      structure: 'Estrutura',
-      attributes: 'Atributos',
-      query: 'Query SQL',
-      parameters: 'Parâmetros',
-      fields: 'Campos',
-      variables: 'Variáveis',
-      styles: 'Estilos',
-      expressions: 'Expressões',
-      subreports: 'Subrelatórios'
+      structure: vscode.l10n.t('Structure'),
+      attributes: vscode.l10n.t('Attributes'),
+      query: vscode.l10n.t('SQL Query'),
+      parameters: vscode.l10n.t('Parameters'),
+      fields: vscode.l10n.t('Fields'),
+      variables: vscode.l10n.t('Variables'),
+      styles: vscode.l10n.t('Styles'),
+      expressions: vscode.l10n.t('Expressions'),
+      subreports: vscode.l10n.t('Subreports')
     };
 
     const rowsHtml = result.lineDiff
@@ -1751,7 +1752,7 @@ export class ReportDiffEngine {
         const textA = pair.textA !== undefined ? escapeHtml(pair.textA) : '';
         const textB = pair.textB !== undefined ? escapeHtml(pair.textB) : '';
         const catBadge = pair.category
-          ? `<span class="cat-tag cat-${pair.category}">${categoryLabels[pair.category]}</span>`
+          ? `<span class="cat-tag cat-${pair.category}">${escapeHtml(categoryLabels[pair.category])}</span>`
           : '';
 
         return `<tr class="${rowClass}">
@@ -1767,13 +1768,13 @@ export class ReportDiffEngine {
       .map((ch) => {
         const badgeLabel =
           ch.type === 'added'
-            ? '+ Adicionado'
+            ? vscode.l10n.t('+ Added')
             : ch.type === 'removed'
-            ? '- Removido'
-            : '~ Modificado';
+            ? vscode.l10n.t('- Removed')
+            : vscode.l10n.t('~ Modified');
         return `<tr>
-          <td><span class="type-badge badge-${ch.type}">${badgeLabel}</span></td>
-          <td><span class="cat-tag cat-${ch.category}">${categoryLabels[ch.category]}</span></td>
+          <td><span class="type-badge badge-${ch.type}">${escapeHtml(badgeLabel)}</span></td>
+          <td><span class="cat-tag cat-${ch.category}">${escapeHtml(categoryLabels[ch.category])}</span></td>
           <td class="mono">${escapeHtml(ch.path)}</td>
           <td>${escapeHtml(ch.description || '')}</td>
           <td class="mono">${escapeHtml(ch.oldValue ?? '-')}</td>
@@ -1784,7 +1785,7 @@ export class ReportDiffEngine {
       .join('\n');
 
     return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${escapeHtml(vscode.l10n.bundle ? vscode.env.language : 'en')}">
 <head>
   <meta charset="UTF-8">
   <title>Jasper Report Diff: ${escapeHtml(result.metadata.fileA.name)} vs ${escapeHtml(result.metadata.fileB.name)}</title>
@@ -1878,39 +1879,39 @@ export class ReportDiffEngine {
 <body>
   <header>
     <div>
-      <h1>Comparação de Relatórios JasperReports</h1>
+      <h1>${escapeHtml(vscode.l10n.t('JasperReports Report Comparison'))}</h1>
       <div class="meta">
         <strong>A:</strong> ${escapeHtml(result.metadata.fileA.path)} (${result.metadata.fileA.hash}) &nbsp;|&nbsp;
         <strong>B:</strong> ${escapeHtml(result.metadata.fileB.path)} (${result.metadata.fileB.hash}) &nbsp;|&nbsp;
-        Tempo: ${result.metadata.diffTimeMs}ms
+        ${escapeHtml(vscode.l10n.t('Time: {0}ms', result.metadata.diffTimeMs))}
       </div>
     </div>
     <div class="stats">
-      <span class="stat-added">+${result.summary.added} adicionados</span>
-      <span class="stat-removed">-${result.summary.removed} removidos</span>
-      <span class="stat-modified">~${result.summary.modified} modificados</span>
+      <span class="stat-added">${escapeHtml(vscode.l10n.t('+{0} added', result.summary.added))}</span>
+      <span class="stat-removed">${escapeHtml(vscode.l10n.t('-{0} removed', result.summary.removed))}</span>
+      <span class="stat-modified">${escapeHtml(vscode.l10n.t('~{0} modified', result.summary.modified))}</span>
     </div>
   </header>
 
-  <h2>Resumo Semântico de Mudanças (${visibleChanges.length})</h2>
+  <h2>${escapeHtml(vscode.l10n.t('Semantic Summary ({0})', visibleChanges.length))}</h2>
   <table>
     <thead>
       <tr>
-        <th>Tipo</th>
-        <th>Categoria</th>
-        <th>Caminho XML (XPath)</th>
-        <th>Descrição</th>
-        <th>Valor Anterior (A)</th>
-        <th>Novo Valor (B)</th>
-        <th>Linhas (A/B)</th>
+        <th>${escapeHtml(vscode.l10n.t('Type'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('Category'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('XML Path (XPath)'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('Description'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('Previous Value (A)'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('New Value (B)'))}</th>
+        <th>${escapeHtml(vscode.l10n.t('Lines (A/B)'))}</th>
       </tr>
     </thead>
     <tbody>
-      ${semanticRowsHtml || '<tr><td colspan="7">Nenhuma diferença semântica encontrada.</td></tr>'}
+      ${semanticRowsHtml || `<tr><td colspan="7">${escapeHtml(vscode.l10n.t('No semantic differences found.'))}</td></tr>`}
     </tbody>
   </table>
 
-  <h2>Diff Lado a Lado</h2>
+  <h2>${escapeHtml(vscode.l10n.t('Side-by-Side Diff'))}</h2>
   <table class="diff-table">
     <thead>
       <tr>
@@ -1933,15 +1934,15 @@ export class ReportDiffEngine {
    */
   public exportToMarkdown(result: DiffResult): string {
     const lines: string[] = [
-      `# Comparação de Relatórios: ${result.metadata.fileA.name} vs ${result.metadata.fileB.name}`,
+      vscode.l10n.t('# Report Comparison: {0} vs {1}', result.metadata.fileA.name, result.metadata.fileB.name),
       '',
-      `- **Relatório A:** \`${result.metadata.fileA.path}\` (hash: \`${result.metadata.fileA.hash}\`)`,
-      `- **Relatório B:** \`${result.metadata.fileB.path}\` (hash: \`${result.metadata.fileB.hash}\`)`,
-      `- **Estatísticas:** \`+${result.summary.added} -${result.summary.removed} ~${result.summary.modified}\` (${result.metadata.diffTimeMs}ms)`,
+      vscode.l10n.t('- **Report A:** `{0}` (hash: `{1}`)', result.metadata.fileA.path, result.metadata.fileA.hash),
+      vscode.l10n.t('- **Report B:** `{0}` (hash: `{1}`)', result.metadata.fileB.path, result.metadata.fileB.hash),
+      vscode.l10n.t('- **Statistics:** `+{0} -{1} ~{2}` ({3}ms)', result.summary.added, result.summary.removed, result.summary.modified, result.metadata.diffTimeMs),
       '',
-      '## Mudanças Detectadas',
+      vscode.l10n.t('## Detected Changes'),
       '',
-      '| Tipo | Categoria | Caminho | Descrição | Linhas (A/B) |',
+      vscode.l10n.t('| Type | Category | Path | Description | Lines (A/B) |'),
       '|------|-----------|---------|-----------|--------------|'
     ];
 

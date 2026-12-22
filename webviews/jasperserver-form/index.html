@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{uiLanguage}}">
 <head>
   <meta charset="UTF-8" />
   <meta
@@ -7,15 +7,16 @@
     content="default-src 'none'; style-src {{cspSource}} 'unsafe-inline'; script-src 'nonce-{{nonce}}';"
   />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Servidor JasperServer</title>
+  <title>{{l10n:JasperServer Profile}}</title>
   <link rel="stylesheet" href="{{styleUri}}" />
+  <meta name="jasper-l10n" content="{{l10nData}}">
 </head>
 <body>
   <main class="form-container">
     <header class="form-header">
-      <h1 id="formTitle">Novo Servidor JasperServer</h1>
+      <h1 id="formTitle">{{l10n:New JasperServer}}</h1>
       <p class="form-subtitle">
-        Configure o acesso ao repositório do JasperReports Server via REST API v2. As senhas são armazenadas exclusivamente no cofre seguro do sistema operacional (SecretStorage).
+        {{l10n:Configure access to the JasperReports Server repository through REST API v2. Passwords are stored in VS Code SecretStorage.}}
       </p>
     </header>
 
@@ -25,20 +26,20 @@
       <input type="hidden" id="profileId" name="id" />
 
       <div class="form-group">
-        <label for="name">Nome do Perfil <span class="required">*</span></label>
+        <label for="name">{{l10n:Profile Name}} <span class="required">*</span></label>
         <input
           type="text"
           id="name"
           name="name"
-          placeholder="Ex: Homologação, Hospital Produção"
+          placeholder="{{l10n:e.g. Staging, Production Hospital}}"
           required
           autocomplete="off"
         />
-        <span class="field-hint">Identificador amigável exibido no JasperServer Explorer.</span>
+        <span class="field-hint">{{l10n:Display name shown in JasperServer Explorer.}}</span>
       </div>
 
       <div class="form-group">
-        <label for="baseUrl">URL Base <span class="required">*</span></label>
+        <label for="baseUrl">{{l10n:Base URL}} <span class="required">*</span></label>
         <input
           type="url"
           id="baseUrl"
@@ -48,58 +49,59 @@
           required
           autocomplete="off"
         />
-        <span class="field-hint">URL raiz do JasperServer (ex: http://servidor:8080/jasperserver ou /jasperserver-pro).</span>
+        <span class="field-hint">{{l10n:JasperServer root URL (e.g. http://servidor:8080/jasperserver or /jasperserver-pro).}}</span>
       </div>
 
       <div class="form-group">
-        <label for="organization">Organização (Opcional)</label>
+        <label for="organization">{{l10n:Organization (Optional)}}</label>
         <input
           type="text"
           id="organization"
           name="organization"
-          placeholder="Ex: organization_1 (apenas JasperServer Pro / Enterprise)"
+          placeholder="{{l10n:e.g. organization_1 (JasperServer Pro / Enterprise only)}}"
           autocomplete="off"
         />
-        <span class="field-hint">Deixe em branco para edições Community.</span>
+        <span class="field-hint">{{l10n:Leave blank for Community editions.}}</span>
       </div>
 
       <div class="form-row">
         <div class="form-group form-col-half">
-          <label for="username">Usuário <span class="required">*</span></label>
+          <label for="username">{{l10n:User}} <span class="required">*</span></label>
           <input
             type="text"
             id="username"
             name="username"
-            placeholder="Ex: jasperadmin"
+            placeholder="{{l10n:e.g. jasperadmin}}"
             required
             autocomplete="off"
           />
         </div>
 
         <div class="form-group form-col-half">
-          <label for="password">Senha</label>
+          <label for="password">{{l10n:Password}}</label>
           <input
             type="password"
             id="password"
             name="password"
-            placeholder="Digite a senha do servidor"
+            placeholder="{{l10n:Enter the server password}}"
             autocomplete="new-password"
           />
-          <span id="passwordHint" class="field-hint">Armazenada com criptografia via VS Code SecretStorage.</span>
+          <span id="passwordHint" class="field-hint">{{l10n:Stored with encryption through VS Code SecretStorage.}}</span>
         </div>
       </div>
 
       <div class="form-actions">
         <button type="button" id="testServerBtn" class="btn btn-secondary">
-          Testar Comunicação
+          {{l10n:Test Connection}}
         </button>
         <button type="submit" id="saveServerBtn" class="btn btn-primary">
-          Salvar Servidor
+          {{l10n:Save Server}}
         </button>
       </div>
     </form>
   </main>
 
+  <script nonce="{{nonce}}" src="{{l10nUri}}"></script>
   <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
 </body>
 </html>

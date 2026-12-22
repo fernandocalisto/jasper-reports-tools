@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{uiLanguage}}">
 <head>
   <meta charset="UTF-8">
   <meta
@@ -9,6 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Field Viewer — JasperReports</title>
   <link rel="stylesheet" href="{{styleUri}}">
+  <meta name="jasper-l10n" content="{{l10nData}}">
 </head>
 <body>
   <div class="viewer-container">
@@ -17,12 +18,12 @@
         <div>
           <h1 id="reportTitle">Field Viewer</h1>
           <p class="header-subtitle" id="reportSubtitle">
-            Clique em qualquer linha para copiar a expressão <code>$F{...}</code> para a área de transferência.
+            {{l10n:Click any row to copy the expression}} <code>$F{...}</code> {{l10n:to the clipboard.}}
           </p>
         </div>
-        <div class="connection-badge" id="connectionBadge" title="Clique para alternar a conexão ativa">
+        <div class="connection-badge" id="connectionBadge" title="{{l10n:Click to switch the active connection}}">
           <span class="conn-dot" id="connDot"></span>
-          <span id="connectionLabel">Nenhuma Conexão</span>
+          <span id="connectionLabel">{{l10n:No Connection}}</span>
         </div>
       </div>
 
@@ -31,16 +32,16 @@
           <input
             type="text"
             id="searchInput"
-            placeholder="Filtrar por nome do campo ou tipo Java/JDBC..."
+            placeholder="{{l10n:Filter by field name or Java/JDBC type...}}"
             autocomplete="off"
           >
         </div>
         <div class="toolbar-actions">
-          <button type="button" id="btnRefreshStatic" class="btn btn-secondary" title="Reler campos declarados no arquivo .jrxml">
-            Reler .jrxml
+          <button type="button" id="btnRefreshStatic" class="btn btn-secondary" title="{{l10n:Reload fields declared in the .jrxml file}}">
+            {{l10n:Reload .jrxml}}
           </button>
-          <button type="button" id="btnInspectDb" class="btn btn-primary" title="Executar introspecção da query SQL no banco conectado (LIMIT 0 / WHERE 1=0)">
-            Atualizar Tipos no Banco
+          <button type="button" id="btnInspectDb" class="btn btn-primary" title="{{l10n:Inspect the SQL query on the connected database (LIMIT 0 / WHERE 1=0)}}">
+            {{l10n:Refresh Types from Database}}
           </button>
         </div>
       </div>
@@ -48,17 +49,17 @@
 
     <div id="statusBanner" class="status-banner hidden" role="status">
       <span id="statusBannerText"></span>
-      <button type="button" id="btnOpenLog" class="btn-link hidden">Ver Log</button>
+      <button type="button" id="btnOpenLog" class="btn-link hidden">{{l10n:View Log}}</button>
     </div>
 
     <div id="toastBanner" class="toast-banner hidden" role="status"></div>
 
     <section class="table-section">
       <div class="table-meta-bar">
-        <span id="fieldCountLabel">0 campo(s)</span>
+        <span id="fieldCountLabel">{{l10n:0 field(s)}}</span>
         <div class="table-meta-tags">
-          <span id="validationSummaryBadge" class="meta-tag hidden">Validação: OK</span>
-          <span id="inspectionBadge" class="meta-tag">Origem: XML Estático</span>
+          <span id="validationSummaryBadge" class="meta-tag hidden">{{l10n:Validation: OK}}</span>
+          <span id="inspectionBadge" class="meta-tag">{{l10n:Source: Static XML}}</span>
         </div>
       </div>
 
@@ -70,13 +71,13 @@
               <th>Java Class</th>
               <th>JDBC Type</th>
               <th>Nullable</th>
-              <th>Validação</th>
-              <th class="col-actions">Ações</th>
+              <th>{{l10n:Validation}}</th>
+              <th class="col-actions">{{l10n:Actions}}</th>
             </tr>
           </thead>
           <tbody id="fieldsTableBody">
             <tr>
-              <td colspan="6" class="empty-state">Carregando campos do relatório...</td>
+              <td colspan="6" class="empty-state">{{l10n:Loading report fields...}}</td>
             </tr>
           </tbody>
         </table>
@@ -85,12 +86,13 @@
 
     <section class="query-section" id="querySection">
       <details id="queryDetails">
-        <summary>Query SQL do Relatório (<code>&lt;queryString&gt;</code>)</summary>
-        <pre class="query-code" id="queryCode">Nenhuma query definida neste relatório.</pre>
+        <summary>{{l10n:Report SQL Query (}}<code>&lt;queryString&gt;</code>)</summary>
+        <pre class="query-code" id="queryCode">{{l10n:This report has no query.}}</pre>
       </details>
     </section>
   </div>
 
+  <script nonce="{{nonce}}" src="{{l10nUri}}"></script>
   <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
 </body>
 </html>

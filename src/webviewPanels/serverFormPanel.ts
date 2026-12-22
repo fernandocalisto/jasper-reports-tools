@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -62,8 +63,8 @@ export class ServerFormPanel {
       : vscode.ViewColumn.One;
 
     const title = profile
-      ? `Editar Servidor: ${profile.name}`
-      : 'Novo Servidor JasperServer';
+      ? vscode.l10n.t('Edit Server: {0}', profile.name)
+      : vscode.l10n.t('New JasperServer');
 
     if (ServerFormPanel.currentPanel) {
       ServerFormPanel.currentPanel.currentProfile = profile;
@@ -84,7 +85,7 @@ export class ServerFormPanel {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot]
+        localResourceRoots: [webviewRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -164,7 +165,7 @@ export class ServerFormPanel {
           );
 
           void vscode.window.showInformationMessage(
-            `Servidor "${savedProfile.name}" salvo com sucesso.`
+            vscode.l10n.t('Server "{0}" saved.', savedProfile.name)
           );
           this.panel.dispose();
         } catch (error) {
@@ -206,7 +207,7 @@ export class ServerFormPanel {
       .replace(/\{\{styleUri\}\}/g, styleUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   public dispose(): void {

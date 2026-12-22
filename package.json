@@ -1,7 +1,7 @@
 {
   "name": "jasper-reports-tools",
   "displayName": "JasperReports Developer Tools",
-  "description": "Extensão profissional e leve para criação, manutenção, compilação, teste e deploy de relatórios JasperReports (.jrxml e .jasper).",
+  "description": "%extension.description%",
   "version": "0.2.0",
   "publisher": "fernandocalisto",
   "license": "MIT",
@@ -167,15 +167,15 @@
       "jasper-tools": [
         {
           "id": "jasper-databases",
-          "name": "Conexões de Banco de Dados"
+          "name": "%view.jasper-databases%"
         },
         {
           "id": "jasper-servers",
-          "name": "JasperServer Explorer"
+          "name": "%view.jasper-servers%"
         },
         {
           "id": "jasper-schedules",
-          "name": "Agendamentos",
+          "name": "%view.jasper-schedules%",
           "when": "jasperServerConnected"
         }
       ]
@@ -183,308 +183,308 @@
     "commands": [
       {
         "command": "jasper.addConnection",
-        "title": "Adicionar Nova Conexão",
-        "category": "Jasper",
+        "title": "%command.addConnection%",
+        "category": "%command.category%",
         "icon": "$(add)"
       },
       {
         "command": "jasper.editConnection",
-        "title": "Editar Conexão",
-        "category": "Jasper",
+        "title": "%command.editConnection%",
+        "category": "%command.category%",
         "icon": "$(edit)"
       },
       {
         "command": "jasper.deleteConnection",
-        "title": "Excluir Conexão",
-        "category": "Jasper",
+        "title": "%command.deleteConnection%",
+        "category": "%command.category%",
         "icon": "$(trash)"
       },
       {
         "command": "jasper.setActiveConnection",
-        "title": "Definir como Conexão Ativa",
-        "category": "Jasper",
+        "title": "%command.setActiveConnection%",
+        "category": "%command.category%",
         "icon": "$(check)"
       },
       {
         "command": "jasper.testConnection",
-        "title": "Testar Conexão",
-        "category": "Jasper",
+        "title": "%command.testConnection%",
+        "category": "%command.category%",
         "icon": "$(plug)"
       },
       {
         "command": "jasper.compileCurrentReport",
-        "title": "Compilar Relatório Aberto",
-        "category": "Jasper",
+        "title": "%command.compileCurrentReport%",
+        "category": "%command.category%",
         "icon": "$(gear)"
       },
       {
         "command": "jasper.decompileJasper",
-        "title": "Descompilar .jasper para .jrxml",
-        "category": "Jasper",
+        "title": "%command.decompileJasper%",
+        "category": "%command.category%",
         "icon": "$(arrow-down)"
       },
       {
         "command": "jasper.openPreview",
-        "title": "Abrir Preview Dividido (Split)",
-        "category": "Jasper",
+        "title": "%command.openPreview%",
+        "category": "%command.category%",
         "icon": "$(open-preview)"
       },
       {
         "command": "jasper.openFieldViewer",
-        "title": "Visualizar Campos da Query (Field Viewer)",
-        "category": "Jasper",
+        "title": "%command.openFieldViewer%",
+        "category": "%command.category%",
         "icon": "$(table)"
       },
       {
         "command": "jasper.openExpressionEditor",
-        "title": "Editar Expressão (Expression Editor)",
-        "category": "Jasper",
+        "title": "%command.openExpressionEditor%",
+        "category": "%command.category%",
         "icon": "$(edit)"
       },
       {
         "command": "jasper.batchCompile",
-        "title": "Compilar em Lote",
-        "category": "Jasper",
+        "title": "%command.batchCompile%",
+        "category": "%command.category%",
         "icon": "$(gear)"
       },
       {
         "command": "jasper.batchExport",
-        "title": "Exportar em Lote (PDF/Jasper)",
-        "category": "Jasper",
+        "title": "%command.batchExport%",
+        "category": "%command.category%",
         "icon": "$(cloud-upload)"
       },
       {
         "command": "jasper.addServer",
-        "title": "Adicionar Servidor JasperServer",
-        "category": "Jasper",
+        "title": "%command.addServer%",
+        "category": "%command.category%",
         "icon": "$(add)"
       },
       {
         "command": "jasper.editServer",
-        "title": "Editar Servidor JasperServer",
-        "category": "Jasper",
+        "title": "%command.editServer%",
+        "category": "%command.category%",
         "icon": "$(edit)"
       },
       {
         "command": "jasper.deleteServer",
-        "title": "Excluir Servidor JasperServer",
-        "category": "Jasper",
+        "title": "%command.deleteServer%",
+        "category": "%command.category%",
         "icon": "$(trash)"
       },
       {
         "command": "jasper.setActiveServer",
-        "title": "Definir como Servidor Ativo",
-        "category": "Jasper",
+        "title": "%command.setActiveServer%",
+        "category": "%command.category%",
         "icon": "$(check)"
       },
       {
         "command": "jasper.refreshServerTree",
-        "title": "Atualizar Repositório JasperServer",
-        "category": "Jasper",
+        "title": "%command.refreshServerTree%",
+        "category": "%command.category%",
         "icon": "$(refresh)"
       },
       {
         "command": "jasper.downloadServerReport",
-        "title": "Baixar e Abrir",
-        "category": "Jasper",
+        "title": "%command.downloadServerReport%",
+        "category": "%command.category%",
         "icon": "$(cloud-download)"
       },
       {
         "command": "jasper.deployJasperToServer",
-        "title": "Deploy .jasper (Compilar e Enviar)",
-        "category": "Jasper",
+        "title": "%command.deployJasperToServer%",
+        "category": "%command.category%",
         "icon": "$(cloud-upload)"
       },
       {
         "command": "jasper.updateJrxmlOnServer",
-        "title": "Atualizar .jrxml no Servidor",
-        "category": "Jasper",
+        "title": "%command.updateJrxmlOnServer%",
+        "category": "%command.category%",
         "icon": "$(sync)"
       },
       {
         "command": "jasper.deleteServerResource",
-        "title": "Excluir no Servidor",
-        "category": "Jasper",
+        "title": "%command.deleteServerResource%",
+        "category": "%command.category%",
         "icon": "$(trash)"
       },
       {
         "command": "jasper.uploadNewJrxmlToServer",
-        "title": "Enviar Novo .jrxml para o Servidor",
-        "category": "Jasper",
+        "title": "%command.uploadNewJrxmlToServer%",
+        "category": "%command.category%",
         "icon": "$(new-file)"
       },
       {
         "command": "jasper.searchServerResources",
-        "title": "Buscar no JasperServer",
-        "category": "Jasper",
+        "title": "%command.searchServerResources%",
+        "category": "%command.category%",
         "icon": "$(search)"
       },
       {
         "command": "jasper.clearServerSearch",
-        "title": "Limpar Busca no JasperServer",
-        "category": "Jasper",
+        "title": "%command.clearServerSearch%",
+        "category": "%command.category%",
         "icon": "$(close)"
       },
       {
         "command": "jasper.copyServerResource",
-        "title": "Copiar Recurso",
-        "category": "Jasper",
+        "title": "%command.copyServerResource%",
+        "category": "%command.category%",
         "icon": "$(copy)"
       },
       {
         "command": "jasper.pasteServerResource",
-        "title": "Colar Recurso do Servidor",
-        "category": "Jasper",
+        "title": "%command.pasteServerResource%",
+        "category": "%command.category%",
         "icon": "$(clippy)"
       },
       {
         "command": "jasper.copyServerResourcePath",
-        "title": "Copiar Caminho no Servidor",
-        "category": "Jasper",
+        "title": "%command.copyServerResourcePath%",
+        "category": "%command.category%",
         "icon": "$(link)"
       },
       {
         "command": "jasper.toggleServerSelectionMode",
-        "title": "Alternar Modo Seleção",
-        "category": "Jasper",
+        "title": "%command.toggleServerSelectionMode%",
+        "category": "%command.category%",
         "icon": "$(check-all)"
       },
       {
         "command": "jasper.downloadSelectedServerResources",
-        "title": "Baixar Selecionados",
-        "category": "Jasper",
+        "title": "%command.downloadSelectedServerResources%",
+        "category": "%command.category%",
         "icon": "$(cloud-download)"
       },
       {
         "command": "jasper.navigateServerBreadcrumb",
-        "title": "Navegar pelo Breadcrumb",
-        "category": "Jasper",
+        "title": "%command.navigateServerBreadcrumb%",
+        "category": "%command.category%",
         "icon": "$(list-tree)"
       },
       {
         "command": "jasper.navigateServerUp",
-        "title": "Subir um Nível no Repositório",
-        "category": "Jasper",
+        "title": "%command.navigateServerUp%",
+        "category": "%command.category%",
         "icon": "$(arrow-up)"
       },
       {
         "command": "jasper.compareReports",
-        "title": "Comparar Relatórios",
-        "category": "Jasper",
+        "title": "%command.compareReports%",
+        "category": "%command.category%",
         "icon": "$(diff)"
       },
       {
         "command": "jasper.compareWithServer",
-        "title": "Comparar com Servidor",
-        "category": "Jasper",
+        "title": "%command.compareWithServer%",
+        "category": "%command.category%",
         "icon": "$(diff)"
       },
       {
         "command": "jasper.openDiffViewer",
-        "title": "Abrir Visualizador de Diff",
-        "category": "Jasper",
+        "title": "%command.openDiffViewer%",
+        "category": "%command.category%",
         "icon": "$(diff)"
       },
       {
         "command": "jasper.openScheduler",
-        "title": "Abrir Agendamentos",
-        "category": "Jasper",
+        "title": "%command.openScheduler%",
+        "category": "%command.category%",
         "icon": "$(clock)"
       },
       {
         "command": "jasper.refreshSchedules",
-        "title": "Atualizar Agendamentos",
-        "category": "Jasper",
+        "title": "%command.refreshSchedules%",
+        "category": "%command.category%",
         "icon": "$(refresh)"
       },
       {
         "command": "jasper.createScheduleJob",
-        "title": "Criar Agendamento",
-        "category": "Jasper",
+        "title": "%command.createScheduleJob%",
+        "category": "%command.category%",
         "icon": "$(add)"
       },
       {
         "command": "jasper.editScheduleJob",
-        "title": "Editar Agendamento",
-        "category": "Jasper",
+        "title": "%command.editScheduleJob%",
+        "category": "%command.category%",
         "icon": "$(edit)"
       },
       {
         "command": "jasper.editTrigger",
-        "title": "Editar Trigger",
-        "category": "Jasper",
+        "title": "%command.editTrigger%",
+        "category": "%command.category%",
         "icon": "$(edit)"
       },
       {
         "command": "jasper.runJobNow",
-        "title": "Executar Agora",
-        "category": "Jasper",
+        "title": "%command.runJobNow%",
+        "category": "%command.category%",
         "icon": "$(play)"
       },
       {
         "command": "jasper.deleteScheduleJob",
-        "title": "Deletar Agendamento",
-        "category": "Jasper",
+        "title": "%command.deleteScheduleJob%",
+        "category": "%command.category%",
         "icon": "$(trash)"
       },
       {
         "command": "jasper.pauseAllJobTriggers",
-        "title": "Pausar Todos Triggers",
-        "category": "Jasper",
+        "title": "%command.pauseAllJobTriggers%",
+        "category": "%command.category%",
         "icon": "$(debug-pause)"
       },
       {
         "command": "jasper.pauseTrigger",
-        "title": "Pausar Trigger",
-        "category": "Jasper",
+        "title": "%command.pauseTrigger%",
+        "category": "%command.category%",
         "icon": "$(debug-pause)"
       },
       {
         "command": "jasper.resumeTrigger",
-        "title": "Retomar Trigger",
-        "category": "Jasper",
+        "title": "%command.resumeTrigger%",
+        "category": "%command.category%",
         "icon": "$(debug-continue)"
       },
       {
         "command": "jasper.deleteTrigger",
-        "title": "Deletar Trigger",
-        "category": "Jasper",
+        "title": "%command.deleteTrigger%",
+        "category": "%command.category%",
         "icon": "$(trash)"
       },
       {
         "command": "jasper.viewJobExecutions",
-        "title": "Ver Execuções",
-        "category": "Jasper",
+        "title": "%command.viewJobExecutions%",
+        "category": "%command.category%",
         "icon": "$(history)"
       },
       {
         "command": "jasper.downloadExecutionOutput",
-        "title": "Baixar Output",
-        "category": "Jasper",
+        "title": "%command.downloadExecutionOutput%",
+        "category": "%command.category%",
         "icon": "$(cloud-download)"
       },
       {
         "command": "jasper.cancelExecution",
-        "title": "Cancelar Execução",
-        "category": "Jasper",
+        "title": "%command.cancelExecution%",
+        "category": "%command.category%",
         "icon": "$(stop-circle)"
       },
       {
         "command": "jasper.searchSchedules",
-        "title": "Buscar Agendamentos",
-        "category": "Jasper",
+        "title": "%command.searchSchedules%",
+        "category": "%command.category%",
         "icon": "$(search)"
       },
       {
         "command": "jasper.copyScheduleJob",
-        "title": "Copiar Agendamento",
-        "category": "Jasper",
+        "title": "%command.copyScheduleJob%",
+        "category": "%command.category%",
         "icon": "$(copy)"
       },
       {
         "command": "jasper.pasteScheduleJob",
-        "title": "Colar Agendamento (Duplicar)",
-        "category": "Jasper",
+        "title": "%command.pasteScheduleJob%",
+        "category": "%command.category%",
         "icon": "$(clippy)"
       }
     ],
@@ -1098,24 +1098,24 @@
         "jasper.validation.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Ativa ou desativa a validação automática de parâmetros no Preview e no Field Viewer."
+          "description": "%setting.validation.enabled%"
         },
         "jasper.validation.autoValidateOnPreviewOpen": {
           "type": "boolean",
           "default": true,
-          "description": "Valida automaticamente os parâmetros do relatório ao abrir o painel de Preview."
+          "description": "%setting.validation.autoValidateOnPreviewOpen%"
         },
         "jasper.validation.debounceMs": {
           "type": "number",
           "default": 300,
           "minimum": 50,
           "maximum": 5000,
-          "description": "Tempo de debounce (em ms) para validação em tempo real ao editar parâmetros."
+          "description": "%setting.validation.debounceMs%"
         },
         "jasper.validation.showWarningsAsErrors": {
           "type": "boolean",
           "default": false,
-          "description": "Exibe avisos de validação (como range numérico e regex) como erros que bloqueiam a execução."
+          "description": "%setting.validation.showWarningsAsErrors%"
         },
         "jasper.expressionEditor.defaultLanguage": {
           "type": "string",
@@ -1124,17 +1124,17 @@
             "java"
           ],
           "default": "groovy",
-          "description": "Linguagem padrão para análise e highlight no Expression Editor quando omitida no .jrxml."
+          "description": "%setting.expressionEditor.defaultLanguage%"
         },
         "jasper.expressionEditor.enableCodeLens": {
           "type": "boolean",
           "default": true,
-          "description": "Exibe CodeLens 'Editar Expressão' e resumo de preview acima de tags de expressão no XML (.jrxml)."
+          "description": "%setting.expressionEditor.enableCodeLens%"
         },
         "jasper.expressionEditor.enableInlineValidation": {
           "type": "boolean",
           "default": true,
-          "description": "Valida expressões JasperReports em tempo real no editor XML destacando referências quebradas e erros de sintaxe."
+          "description": "%setting.expressionEditor.enableInlineValidation%"
         }
       }
     }
@@ -1150,5 +1150,6 @@
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^3.9.2",
     "typescript": "^5.3.3"
-  }
+  },
+  "l10n": "./l10n"
 }

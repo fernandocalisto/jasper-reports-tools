@@ -1,4 +1,5 @@
 (function () {
+  const t = window.jasperLocalize;
   var vscode = acquireVsCodeApi();
   var triggerEditor = window.JasperTriggerEditor
     ? window.JasperTriggerEditor.createController(vscode)
@@ -112,7 +113,7 @@
       emptyTd.className = 'center-col';
       emptyTd.style.color = 'var(--vscode-descriptionForeground)';
       emptyTd.textContent =
-        'Nenhum parâmetro configurado. Selecione um Report Unit ou clique em "+ Adicionar Parâmetro".';
+        t('No parameters configured. Select a report unit or click "+ Add Parameter".');
       emptyTr.appendChild(emptyTd);
       parametersTableBody.appendChild(emptyTr);
       return;
@@ -126,7 +127,7 @@
       var nameInput = document.createElement('input');
       nameInput.type = 'text';
       nameInput.value = param.name || '';
-      nameInput.placeholder = 'Ex: DATA_INICIO';
+      nameInput.placeholder = t('e.g. {0}', 'DATA_INICIO');
       nameInput.addEventListener('input', function () {
         parametersState[idx].name = nameInput.value.trim();
       });
@@ -156,7 +157,7 @@
       var valInput = document.createElement('input');
       valInput.type = 'text';
       valInput.value = param.defaultValue !== undefined ? param.defaultValue : '';
-      valInput.placeholder = 'Valor padrão...';
+      valInput.placeholder = t('Default value...');
       valInput.addEventListener('input', function () {
         parametersState[idx].defaultValue = valInput.value;
       });
@@ -193,7 +194,7 @@
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger btn-sm';
-      delBtn.textContent = 'Remover';
+      delBtn.textContent = t('Remove');
       delBtn.addEventListener('click', function () {
         parametersState.splice(idx, 1);
         renderParametersTable();
@@ -205,20 +206,20 @@
     });
   }
 
-  function formatTriggerSummary(t) {
-    if (t.type === 'CRON') {
-      return '⏰ Cron: ' + (t.cronExpression || '');
+  function formatTriggerSummary(trigger) {
+    if (trigger.type === 'CRON') {
+      return '⏰ Cron: ' + (trigger.cronExpression || '');
     }
-    if (t.type === 'CALENDAR') {
+    if (trigger.type === 'CALENDAR') {
       return (
         '📅 Calendar: ' +
-        (t.calendarName || 'Calendário') +
+        (trigger.calendarName || t('Calendar')) +
         ' (' +
-        (t.cronExpression || '') +
+        (trigger.cronExpression || '') +
         ')'
       );
     }
-    var ms = Number(t.repeatInterval || 3600000);
+    var ms = Number(trigger.repeatInterval || 3600000);
     var unitLabel = ms + 'ms';
     if (ms % 3600000 === 0) {
       unitLabel = ms / 3600000 + 'h';
@@ -227,7 +228,7 @@
     } else if (ms % 1000 === 0) {
       unitLabel = ms / 1000 + 's';
     }
-    var cnt = t.repeatCount === undefined || t.repeatCount < 0 ? '∞' : t.repeatCount;
+    var cnt = trigger.repeatCount === undefined || trigger.repeatCount < 0 ? '∞' : trigger.repeatCount;
     return '🔁 Simple: ' + unitLabel + ' x ' + cnt;
   }
 
@@ -239,7 +240,7 @@
       var emptyDiv = document.createElement('div');
       emptyDiv.className = 'empty-state';
       emptyDiv.textContent =
-        'Nenhum Trigger adicionado. Clique em "+ Adicionar Trigger" para configurar a recorrência (Simple, Cron ou Calendar).';
+        t('No triggers configured. Click "+ Add Trigger" to schedule a recurrence (Simple, Cron, or Calendar).');
       triggersListContainer.appendChild(emptyDiv);
       return;
     }
@@ -257,7 +258,7 @@
 
       var pill = document.createElement('span');
       pill.className = 'trigger-state-pill ' + (trig.state || 'NORMAL');
-      pill.textContent = trig.state === 'PAUSED' ? 'Pausado' : 'Ativo';
+      pill.textContent = trig.state === 'PAUSED' ? t('Paused') : t('Active');
       titleRow.appendChild(pill);
 
       var meta = document.createElement('div');
@@ -265,8 +266,8 @@
       meta.textContent =
         'Timezone: ' +
         (trig.timezone || defaultTimezone) +
-        ' • Início: ' +
-        (trig.startTime ? new Date(trig.startTime).toLocaleString('pt-BR') : 'Imediato');
+        t(' • Start: ') +
+        (trig.startTime ? new Date(trig.startTime).toLocaleString('pt-BR') : t('Immediately'));
 
       info.appendChild(titleRow);
       info.appendChild(meta);
@@ -286,7 +287,7 @@
       var editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn btn-secondary btn-sm';
-      editBtn.textContent = 'Editar';
+      editBtn.textContent = t('Edit');
       editBtn.addEventListener('click', function () {
         if (triggerEditor) {
           triggerEditor.open(trig, defaultTimezone, function (updated) {
@@ -299,7 +300,7 @@
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger btn-sm';
-      delBtn.textContent = 'Remover';
+      delBtn.textContent = t('Remove');
       delBtn.addEventListener('click', function () {
         triggersState.splice(idx, 1);
         renderTriggersList();
@@ -357,8 +358,10 @@
   function loadPickerFolder(folderUri) {
     currentPickerFolder = folderUri || '/';
     pickerCurrentFolder.textContent = currentPickerFolder;
-    pickerResourceList.innerHTML =
-      '<div class="empty-state">Carregando recursos de "' + currentPickerFolder + '"...</div>';
+    const loading = document.createElement('div');
+    loading.className = 'empty-state';
+    loading.textContent = t('Loading resources from "{0}"...', currentPickerFolder);
+    pickerResourceList.replaceChildren(loading);
     vscode.postMessage({
       command: 'browseFolder',
       folderUri: currentPickerFolder
@@ -390,8 +393,10 @@
   function renderPickerResources(resources) {
     pickerResourceList.innerHTML = '';
     if (!resources || resources.length === 0) {
-      pickerResourceList.innerHTML =
-        '<div class="empty-state">Nenhum relatório ou pasta encontrado neste nível.</div>';
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = t('No reports or folders found at this level.');
+      pickerResourceList.replaceChildren(empty);
       return;
     }
 
@@ -445,14 +450,14 @@
 
     if (!name) {
       switchTab('tab-general');
-      showStatus('Informe o nome do agendamento.', 'error');
+      showStatus(t('Enter the schedule name.'), 'error');
       jobNameInput.focus();
       return;
     }
 
     if (!reportUnitUri) {
       switchTab('tab-general');
-      showStatus('Informe ou selecione o Report Unit.', 'error');
+      showStatus(t('Enter or select the report unit.'), 'error');
       reportUnitInput.focus();
       return;
     }
@@ -488,13 +493,13 @@
 
         if (msg.profile) {
           serverSubtitle.textContent =
-            'Servidor: ' + msg.profile.name + ' (' + msg.profile.baseUrl + ') • TZ: ' + defaultTimezone;
+            t('Server: ') + msg.profile.name + ' (' + msg.profile.baseUrl + ') • TZ: ' + defaultTimezone;
         }
 
         var job = msg.job;
         if (job) {
-          editorTitle.textContent = 'Editar Agendamento: ' + job.name;
-          saveJobBtn.textContent = 'Salvar Alterações';
+          editorTitle.textContent = t('Edit Schedule: ') + job.name;
+          saveJobBtn.textContent = t('Save Changes');
           runNowHeaderBtn.classList.remove('hidden');
 
           jobIdInput.value = job.id || '';
@@ -505,8 +510,8 @@
           parametersState = Array.isArray(job.parameters) ? job.parameters.slice() : [];
           triggersState = Array.isArray(job.triggers) ? job.triggers.slice() : [];
         } else {
-          editorTitle.textContent = 'Criar Novo Agendamento';
-          saveJobBtn.textContent = 'Criar Agendamento';
+          editorTitle.textContent = t('Create New Schedule');
+          saveJobBtn.textContent = t('Create Schedule');
           runNowHeaderBtn.classList.add('hidden');
 
           jobIdInput.value = '';
@@ -555,7 +560,7 @@
         renderParametersTable();
         showStatus(
           parametersState.length +
-            ' parâmetro(s) carregado(s) do Report Unit "' +
+            t(' parameter(s) loaded from report unit "') +
             msg.reportUnitUri +
             '".',
           'success'
@@ -570,7 +575,7 @@
 
       case 'folderResourcesError': {
         pickerResourceList.innerHTML =
-          '<div class="empty-state">' + (msg.message || 'Erro ao listar pasta.') + '</div>';
+          '<div class="empty-state">' + (msg.message || t('Could not list the folder.')) + '</div>';
         break;
       }
 
@@ -583,7 +588,7 @@
 
       case 'saveError': {
         saveJobBtn.disabled = false;
-        showStatus(msg.message || 'Erro ao salvar o agendamento.', 'error');
+        showStatus(msg.message || t('Could not save the schedule.'), 'error');
         break;
       }
 

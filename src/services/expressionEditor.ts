@@ -774,7 +774,7 @@ function lookupReferenceType(
     return {
       exists: Boolean(cleanName),
       className: 'java.lang.String',
-      description: 'Recurso de internacionalização (ResourceBundle)'
+      description: vscode.l10n.t('Localization resource (ResourceBundle)')
     };
   }
 
@@ -812,7 +812,7 @@ function lookupReferenceType(
       return {
         exists: true,
         className: 'java.lang.Object',
-        description: 'Parâmetro nativo do JasperReports',
+        description: vscode.l10n.t('Built-in JasperReports parameter'),
         isBuiltIn: true
       };
     }
@@ -1263,7 +1263,7 @@ export function validateExpression(
       if (!closed) {
         addDiag(
           'UNCLOSED_COMMENT',
-          'Comentário de bloco /* ... */ não foi fechado.',
+          vscode.l10n.t('Block comment /* ... */ is not closed.'),
           'error',
           commentStart,
           rawExpression.length
@@ -1294,7 +1294,7 @@ export function validateExpression(
       if (!last) {
         addDiag(
           'UNEXPECTED_CLOSING_BRACKET',
-          `Delimitador de fechamento '${ch}' sem abertura correspondente.`,
+          vscode.l10n.t('Closing delimiter \'{0}\' has no matching opener.', ch),
           'error',
           i,
           i + 1
@@ -1302,7 +1302,7 @@ export function validateExpression(
       } else if (last.expected !== ch) {
         addDiag(
           'MISMATCHED_BRACKET',
-          `Delimitador '${ch}' incompatível com '${last.char}' aberto anteriormente (esperado '${last.expected}').`,
+          vscode.l10n.t('Delimiter \'{0}\' does not match the earlier \'{1}\' (expected \'{2}\').', ch, last.char, last.expected),
           'error',
           i,
           i + 1
@@ -1315,7 +1315,7 @@ export function validateExpression(
     const qChar = inDoubleQuote ? '"' : "'";
     addDiag(
       'UNCLOSED_STRING',
-      `Literal de string (${qChar}) não foi fechado.`,
+      vscode.l10n.t('String literal ({0}) is not closed.', qChar),
       'error',
       quoteStartOffset,
       rawExpression.length
@@ -1325,7 +1325,7 @@ export function validateExpression(
   for (const unclosed of bracketStack) {
     addDiag(
       'UNCLOSED_BRACKET',
-      `Delimitador '${unclosed.char}' não foi fechado (esperado '${unclosed.expected}').`,
+      vscode.l10n.t('Delimiter \'{0}\' is not closed (expected \'{1}\').', unclosed.char, unclosed.expected),
       'error',
       unclosed.offset,
       unclosed.offset + 1
@@ -1338,10 +1338,10 @@ export function validateExpression(
   while ((emptyMatch = emptyRefRegex.exec(rawExpression)) !== null) {
     const kind = emptyMatch[1];
     const kindLabel =
-      kind === 'F' ? 'campo' : kind === 'P' ? 'parâmetro' : kind === 'V' ? 'variável' : 'recurso';
+      kind === 'F' ? vscode.l10n.t('field') : kind === 'P' ? vscode.l10n.t('parameter') : kind === 'V' ? vscode.l10n.t('variable') : vscode.l10n.t('resource');
     addDiag(
       'EMPTY_JASPER_REF',
-      `Referência $${kind}{} vazia: informe o nome do ${kindLabel}.`,
+      vscode.l10n.t('Empty reference {0}: specify the {1} name.', `$${kind}{}`, kindLabel),
       'error',
       emptyMatch.index,
       emptyMatch.index + emptyMatch[0].length
@@ -1355,7 +1355,10 @@ export function validateExpression(
     if (!['F', 'P', 'V', 'R', 'X'].includes(prefixLetter)) {
       addDiag(
         'INVALID_JASPER_PREFIX',
-        `Prefixo de referência '$${prefixLetter}{' inválido no JasperReports. Use $F{}, $P{}, $V{} ou $R{}.`,
+        vscode.l10n.t(
+          "Invalid JasperReports reference prefix '{0}'. Use $F{}, $P{}, $V{}, or $R{}.",
+          `$${prefixLetter}{`
+        ),
         'error',
         prefixMatch.index,
         prefixMatch.index + prefixMatch[0].length
@@ -1363,7 +1366,7 @@ export function validateExpression(
     } else if (prefixLetter === 'X') {
       addDiag(
         'SQL_ONLY_CLAUSE_IN_EXPR',
-        'A cláusula $X{...} é exclusiva de queries SQL (<queryString>) e não é válida em expressões Java/Groovy.',
+        vscode.l10n.t('The $X{...} clause is only valid in SQL queries (<queryString>), not in Java or Groovy expressions.'),
         'error',
         prefixMatch.index,
         prefixMatch.index + prefixMatch[0].length
@@ -1402,7 +1405,7 @@ export function validateExpression(
         kind === 'F' ? fieldNames : kind === 'P' ? paramNames : kind === 'V' ? varNames : [];
       const closest = findClosestName(rawName, candidatePool);
       const kindTitle =
-        kind === 'F' ? 'Campo' : kind === 'P' ? 'Parâmetro' : 'Variável';
+        kind === 'F' ? vscode.l10n.t('Field') : kind === 'P' ? vscode.l10n.t('Parameter') : vscode.l10n.t('Variable');
 
       if (closest) {
         suggestion = `$${kind}{${closest}}`;
@@ -1410,9 +1413,12 @@ export function validateExpression(
 
       addDiag(
         `UNKNOWN_${kind}_REFERENCE`,
-        `${kindTitle} '$${kind}{${rawName}}' não existe no relatório atual.${
-          suggestion ? ` Você quis dizer ${suggestion}?` : ''
-        }`,
+        vscode.l10n.t(
+          "{0} '{1}' does not exist in the current report.{2}",
+          kindTitle,
+          `$${kind}{${rawName}}`,
+          suggestion ? vscode.l10n.t(' Did you mean {0}?', suggestion) : ''
+        ),
         'error',
         startOffset,
         endOffset,
@@ -1445,7 +1451,7 @@ export function validateExpression(
     const idx = trailingDotMatch.index;
     addDiag(
       'TRAILING_DOT',
-      'Acesso a membro incompleto após o ponto (.). Selecione um método ou propriedade.',
+      vscode.l10n.t('Incomplete member access after the dot (.). Select a method or property.'),
       'error',
       idx,
       rawExpression.length
@@ -1459,11 +1465,11 @@ export function validateExpression(
     while ((snMatch = safeNavRegex.exec(rawExpression)) !== null) {
       addDiag(
         'GROOVY_OPERATOR_IN_JAVA',
-        "O operador Safe Navigation '?.' é exclusivo de Groovy e causará erro de compilação em Java.",
+        vscode.l10n.t('The safe navigation operator \'?.\' is specific to Groovy and causes a compilation error in Java.'),
         'error',
         snMatch.index,
         snMatch.index + 2,
-        'Altere a linguagem para Groovy ou use operador ternário (? :)'
+        vscode.l10n.t('Switch the language to Groovy or use a ternary operator (? :)')
       );
     }
 
@@ -1472,11 +1478,11 @@ export function validateExpression(
     while ((elvisMatch = elvisRegex.exec(rawExpression)) !== null) {
       addDiag(
         'GROOVY_ELVIS_IN_JAVA',
-        "O operador Elvis '?:' é exclusivo de Groovy e não é suportado em modo Java.",
+        vscode.l10n.t('The Elvis operator \'?:\' is specific to Groovy and is unsupported in Java mode.'),
         'error',
         elvisMatch.index,
         elvisMatch.index + 2,
-        'Altere a linguagem para Groovy ou utilize expr != null ? expr : padrao'
+        vscode.l10n.t('Switch the language to Groovy or use expr != null ? expr : padrao')
       );
     }
   }
@@ -1502,9 +1508,13 @@ export function validateExpression(
         );
         addDiag(
           'UNKNOWN_METHOD_FOR_TYPE',
-          `O método '${methodName}()' não é reconhecido para o tipo '${lookup.className}' de $${kind}{${refName}}.${
-            closestMethod ? ` Sugestão: '${closestMethod}()'` : ''
-          }`,
+          vscode.l10n.t(
+            "Method '{0}()' is not recognized for type '{1}' of {2}.{3}",
+            methodName,
+            lookup.className,
+            `$${kind}{${refName}}`,
+            closestMethod ? vscode.l10n.t(" Suggestion: '{0}()'", closestMethod) : ''
+          ),
           'warning',
           methodOffset,
           methodOffset + methodName.length,
@@ -1530,9 +1540,7 @@ export function validateExpression(
     } else {
       addDiag(
         'TYPE_MISMATCH',
-        `Tipo de retorno inferido '${inferredType}' pode ser incompatível com o tipo esperado '${expectedType}' neste contexto${
-          options.tagName ? ` (<${options.tagName}>)` : ''
-        }.`,
+        vscode.l10n.t('Inferred return type \'{0}\' may be incompatible with expected type \'{1}\' in this context{2}.', inferredType, expectedType, options.tagName ? ` (<${options.tagName}>)` : ''),
         'warning',
         0,
         Math.max(1, rawExpression.length)
@@ -1744,11 +1752,11 @@ export function generateMockDataForMetadata(
   // Se a expressão usa placeholders de snippets como $F{CAMPO}, $F{DATA}, $F{VALOR}, $F{COND}, inclui no mock para o preview funcionar imediatamente!
   if (expression) {
     const snippetDefaults: Record<string, { className: string; value: any; desc: string }> = {
-      CAMPO: { className: 'java.lang.String', value: 'Maria da Silva', desc: 'Campo de exemplo (Snippet)' },
-      DATA: { className: 'java.util.Date', value: '2026-10-31T14:30:00.000Z', desc: 'Data de exemplo (Snippet)' },
-      VALOR: { className: 'java.math.BigDecimal', value: 1250.75, desc: 'Valor monetário de exemplo (Snippet)' },
-      VL_TOTAL: { className: 'java.math.BigDecimal', value: 1250.75, desc: 'Valor total de exemplo' },
-      COND: { className: 'java.lang.Boolean', value: true, desc: 'Condição booleana de exemplo (Snippet)' }
+      CAMPO: { className: 'java.lang.String', value: 'Maria da Silva', desc: vscode.l10n.t('Example field (snippet)') },
+      DATA: { className: 'java.util.Date', value: '2026-10-31T14:30:00.000Z', desc: vscode.l10n.t('Example date (snippet)') },
+      VALOR: { className: 'java.math.BigDecimal', value: 1250.75, desc: vscode.l10n.t('Example monetary value (snippet)') },
+      VL_TOTAL: { className: 'java.math.BigDecimal', value: 1250.75, desc: vscode.l10n.t('Example total value') },
+      COND: { className: 'java.lang.Boolean', value: true, desc: vscode.l10n.t('Example boolean condition (snippet)') }
     };
 
     const refRegex = /\$(F|P|V|R)!?\{([^}]+)\}/g;
@@ -1767,7 +1775,7 @@ export function generateMockDataForMetadata(
           className: preset ? preset.className : 'java.lang.String',
           value: preset ? preset.value : generateSyntheticValueForType(name, 'java.lang.String'),
           isNull: false,
-          description: preset?.desc || 'Referência detectada na expressão',
+          description: preset?.desc || vscode.l10n.t('Reference found in the expression'),
           isReferenced: true
         });
       }
@@ -2441,7 +2449,7 @@ export function evaluateExpressionWithMock(
     return {
       success: false,
       value: null,
-      formattedValue: 'Erro de Execução',
+      formattedValue: vscode.l10n.t('Runtime Error'),
       resultType: inferExpressionType(trimmed, metadata, language),
       executionTimeMs,
       mockDataUsed: serializeMockRecord(mockDataUsed),
@@ -2553,11 +2561,11 @@ function normalizeRuntimeExceptionMessage(
     friendly.includes('NullPointerException')
   ) {
     const propMatch = /reading '([^']+)'/.exec(friendly);
-    const propName = propMatch ? propMatch[1] : 'método/propriedade';
+    const propName = propMatch ? propMatch[1] : vscode.l10n.t('method/property');
     return {
       type: 'java.lang.NullPointerException',
-      message: `NullPointerException: Tentativa de invocar '${propName}' sobre uma referência nula (null).`,
-      detail: 'Dica: Use o operador Groovy Safe Navigation (?.) ou verifique se o campo é != null.'
+      message: vscode.l10n.t('NullPointerException: Attempted to invoke \'{0}\' on a null reference.', propName),
+      detail: vscode.l10n.t('Tip: Use the Groovy safe navigation operator (?.) or check that the field is != null.')
     };
   }
 
@@ -2565,7 +2573,7 @@ function normalizeRuntimeExceptionMessage(
     return {
       type: 'java.lang.ArithmeticException',
       message: friendly.replace(/^Error:\s*/, ''),
-      detail: 'Verifique se o divisor pode ser zero antes de realizar a divisão.'
+      detail: vscode.l10n.t('Check whether the divisor can be zero before dividing.')
     };
   }
 
@@ -2573,21 +2581,21 @@ function normalizeRuntimeExceptionMessage(
     return {
       type: 'java.lang.NumberFormatException',
       message: friendly.replace(/^Error:\s*/, ''),
-      detail: 'O texto informado não pôde ser convertido em valor numérico.'
+      detail: vscode.l10n.t('The supplied text could not be converted to a numeric value.')
     };
   }
 
   if (friendly.includes('is not a function')) {
     return {
       type: 'groovy.lang.MissingMethodException',
-      message: `Método não encontrado ou não suportado na expressão: ${friendly}`,
-      detail: 'Verifique o nome do método e os tipos dos argumentos.'
+      message: vscode.l10n.t('Method not found or unsupported in the expression: {0}', friendly),
+      detail: vscode.l10n.t('Check the method name and argument types.')
     };
   }
 
   return {
     type: 'net.sf.jasperreports.engine.fill.JRExpressionEvalException',
-    message: `Erro ao avaliar expressão: ${friendly}`
+    message: vscode.l10n.t('Could not evaluate the expression: {0}', friendly)
   };
 }
 

@@ -1,16 +1,17 @@
 (function () {
+  const t = window.jasperLocalize;
   const vscode = acquireVsCodeApi();
 
   const CATEGORY_LABELS = {
-    structure: 'Estrutura',
-    attributes: 'Atributos',
-    query: 'Query SQL',
-    parameters: 'Parâmetros',
-    fields: 'Campos',
-    variables: 'Variáveis',
-    styles: 'Estilos',
-    expressions: 'Expressões',
-    subreports: 'Subrelatórios'
+    structure: t('Structure'),
+    attributes: t('Attributes'),
+    query: t('SQL Query'),
+    parameters: t('Parameters'),
+    fields: t('Fields'),
+    variables: t('Variables'),
+    styles: t('Styles'),
+    expressions: t('Expressions'),
+    subreports: t('Subreports')
   };
 
   const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
@@ -180,8 +181,8 @@
 
     headerNameA.textContent = meta.fileA.name;
     headerNameB.textContent = meta.fileB.name;
-    headerInfoA.textContent = `${meta.fileA.lineCount || 0} linhas • ${formatBytes(meta.fileA.size)} • #${meta.fileA.hash}`;
-    headerInfoB.textContent = `${meta.fileB.lineCount || 0} linhas • ${formatBytes(meta.fileB.size)} • #${meta.fileB.hash}`;
+    headerInfoA.textContent = t('{0} lines • {1} • #{2}', meta.fileA.lineCount || 0, formatBytes(meta.fileA.size), meta.fileA.hash);
+    headerInfoB.textContent = t('{0} lines • {1} • #{2}', meta.fileB.lineCount || 0, formatBytes(meta.fileB.size), meta.fileB.hash);
 
     // Atualiza contadores por categoria nos checkboxes
     const catTotals = {};
@@ -221,11 +222,12 @@
       return haystack.includes(searchQuery);
     });
 
-    statSemanticCount.textContent = `${filteredChanges.length} mudança(s)`;
+    statSemanticCount.textContent = t('{0} change(s)', filteredChanges.length);
 
     if (filteredChanges.length === 0) {
       semanticList.innerHTML =
-        '<div class="empty-state">Nenhuma mudança semântica corresponde aos filtros ativos.</div>';
+        '<div class="empty-state">' +
+        escapeHtml(t('No semantic changes match the active filters.')) + '</div>';
       return;
     }
 
@@ -360,7 +362,7 @@
         if (hiddenCount > 1) {
           const startIdx = i;
           const collapseHtml = `<div class="diff-collapsed-row" data-hunk-start="${startIdx}" data-hunk-end="${endCollapse}">
-            <div class="diff-collapsed-cell" colspan="3">&#8942; Expandir ${hiddenCount} linhas inalteradas &#8942;</div>
+            <div class="diff-collapsed-cell" colspan="3">&#8942; ${escapeHtml(t('Expand {0} unchanged lines', hiddenCount))} &#8942;</div>
           </div>`;
           leftRows.push(collapseHtml);
           rightRows.push(collapseHtml);
@@ -739,7 +741,7 @@
         const isLoading = Boolean(message.loading);
         btnCancelDiff.classList.toggle('hidden', !isLoading);
         if (isLoading) {
-          showStatus(message.message || 'Processando comparação...', 'info', true, false);
+          showStatus(message.message || t('Comparing reports...'), 'info', true, false);
         } else if (!statusBanner.classList.contains('status-error')) {
           showStatus('', 'info', false, false);
         }
@@ -748,13 +750,13 @@
 
       case 'diffCancelled': {
         btnCancelDiff.classList.add('hidden');
-        showStatus('Comparação cancelada pelo usuário.', 'info', false, false);
+        showStatus(t('Comparison canceled by the user.'), 'info', false, false);
         break;
       }
 
       case 'showError': {
         btnCancelDiff.classList.add('hidden');
-        showStatus(message.message || 'Falha ao comparar relatórios.', 'error', false, true);
+        showStatus(message.message || t('Could not compare reports.'), 'error', false, true);
         break;
       }
 

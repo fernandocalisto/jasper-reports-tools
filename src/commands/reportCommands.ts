@@ -103,14 +103,14 @@ export function registerReportCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo aberto no editor. Abra um relatório .jrxml para compilar.'
+          vscode.l10n.t('No file is open. Open a .jrxml report to compile it.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jrxml') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jrxml.`
+          vscode.l10n.t('File "{0}" does not have a .jrxml extension.', path.basename(filePath))
         );
         return;
       }
@@ -121,14 +121,14 @@ export function registerReportCommands(
 
       const fileName = path.basename(filePath);
       const timestamp = new Date().toLocaleTimeString('pt-BR');
-      outputChannel.appendLine(`[${timestamp}] Iniciando compilação de: ${filePath}`);
+      outputChannel.appendLine(vscode.l10n.t('[{0}] Compiling: {1}', timestamp, filePath));
 
       try {
         const metadata = document
           ? jrxmlParser.getMetadata(document)
           : jrxmlParser.parseFile(filePath);
         outputChannel.appendLine(
-          `[${timestamp}] Metadados JRXML detectados: ${metadata.parameters.length} parâmetro(s) de usuário, ${metadata.fields.length} campo(s).`
+          vscode.l10n.t('[{0}] JRXML metadata: {1} user parameter(s), {2} field(s).', timestamp, metadata.parameters.length, metadata.fields.length)
         );
       } catch {
         // Segue para compilação pelo motor Java mesmo se o XML tiver erro sintático
@@ -149,27 +149,27 @@ export function registerReportCommands(
           path.join(path.dirname(filePath), `${path.basename(filePath, '.jrxml')}.jasper`);
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] Compilação concluída com sucesso em ${response.executionTimeMs}ms -> ${outFile}`
+          vscode.l10n.t('[{0}] Compilation succeeded in {1}ms -> {2}', new Date().toLocaleTimeString('pt-BR'), response.executionTimeMs, outFile)
         );
 
         void vscode.window.showInformationMessage(
-          `Relatório compilado com sucesso! (${response.executionTimeMs}ms) → ${path.basename(outFile)}`
+          vscode.l10n.t('Report compiled successfully! ({0}ms) → {1}', response.executionTimeMs, path.basename(outFile))
         );
       } catch (error) {
         const errMessage =
-          error instanceof Error ? error.message : 'Falha ao compilar o relatório .jrxml.';
+          error instanceof Error ? error.message : vscode.l10n.t('Could not compile the .jrxml report.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] ERRO na compilação de "${fileName}": ${errMessage}`
+          vscode.l10n.t('[{0}] ERROR compiling "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), fileName, errMessage)
         );
         if (error instanceof RunnerCliError && error.stackTraceSnippet) {
           outputChannel.appendLine(error.stackTraceSnippet);
         }
 
         const action = await vscode.window.showErrorMessage(
-          `Falha ao compilar "${fileName}": ${errMessage}`,
-          'Ver Log'
+          vscode.l10n.t('Could not compile "{0}": {1}', fileName, errMessage),
+          vscode.l10n.t('View Log')
         );
-        if (action === 'Ver Log') {
+        if (action === vscode.l10n.t('View Log')) {
           outputChannel.show(true);
         }
       }
@@ -183,14 +183,14 @@ export function registerReportCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo aberto no editor. Abra um relatório .jrxml para visualizar o preview.'
+          vscode.l10n.t('No file is open. Open a .jrxml report to preview it.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jrxml') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jrxml.`
+          vscode.l10n.t('File "{0}" does not have a .jrxml extension.', path.basename(filePath))
         );
         return;
       }
@@ -217,14 +217,14 @@ export function registerReportCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo aberto no editor. Abra um relatório .jrxml para visualizar os campos.'
+          vscode.l10n.t('No file is open. Open a .jrxml report to view its fields.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jrxml') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jrxml.`
+          vscode.l10n.t('File "{0}" does not have a .jrxml extension.', path.basename(filePath))
         );
         return;
       }
@@ -251,14 +251,14 @@ export function registerReportCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo .jasper selecionado. Selecione ou abra um relatório .jasper para descompilar.'
+          vscode.l10n.t('No .jasper file selected. Select or open a .jasper report to decompile it.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jasper') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jasper.`
+          vscode.l10n.t('File "{0}" does not have a .jasper extension.', path.basename(filePath))
         );
         return;
       }
@@ -276,7 +276,7 @@ export function registerReportCommands(
       const fileName = path.basename(filePath);
       const timestamp = new Date().toLocaleTimeString('pt-BR');
       outputChannel.appendLine(
-        `[${timestamp}] Iniciando descompilação de: ${filePath} -> ${output.fsPath}`
+        vscode.l10n.t('[{0}] Decompiling: {1} -> {2}', timestamp, filePath, output.fsPath)
       );
 
       try {
@@ -291,30 +291,30 @@ export function registerReportCommands(
 
         const outFile = response.outputFile || output.fsPath;
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] Descompilação concluída com sucesso em ${response.executionTimeMs}ms -> ${outFile}`
+          vscode.l10n.t('[{0}] Decompilation succeeded in {1}ms -> {2}', new Date().toLocaleTimeString('pt-BR'), response.executionTimeMs, outFile)
         );
 
         const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(outFile));
         await vscode.window.showTextDocument(doc);
 
         void vscode.window.showInformationMessage(
-          `Relatório descompilado com sucesso! (${response.executionTimeMs}ms) → ${path.basename(outFile)}`
+          vscode.l10n.t('Report decompiled successfully! ({0}ms) → {1}', response.executionTimeMs, path.basename(outFile))
         );
       } catch (error) {
         const errMessage =
-          error instanceof Error ? error.message : 'Falha ao descompilar o relatório .jasper.';
+          error instanceof Error ? error.message : vscode.l10n.t('Could not decompile the .jasper report.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] ERRO na descompilação de "${fileName}": ${errMessage}`
+          vscode.l10n.t('[{0}] ERROR decompiling "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), fileName, errMessage)
         );
         if (error instanceof RunnerCliError && error.stackTraceSnippet) {
           outputChannel.appendLine(error.stackTraceSnippet);
         }
 
         const action = await vscode.window.showErrorMessage(
-          `Falha ao descompilar "${fileName}": ${errMessage}`,
-          'Ver Log'
+          vscode.l10n.t('Could not decompile "{0}": {1}', fileName, errMessage),
+          vscode.l10n.t('View Log')
         );
-        if (action === 'Ver Log') {
+        if (action === vscode.l10n.t('View Log')) {
           outputChannel.show(true);
         }
       }
@@ -494,37 +494,37 @@ async function promptInputSourcePaths(): Promise<{
   if (workspaceFolders.length > 0) {
     items.push({
       id: 'workspace',
-      label: '$(folder-library) Pasta do Workspace (Recursivo)',
+      label: vscode.l10n.t('$(folder-library) Workspace Folder (Recursive)'),
       description: workspaceFolders.map((f) => f.name).join(', '),
-      detail: 'Processa todos os arquivos .jrxml do workspace recursivamente'
+      detail: vscode.l10n.t('Process all .jrxml files in the workspace recursively')
     });
   }
   items.push(
     {
       id: 'folder',
-      label: '$(folder-opened) Selecionar Pasta...',
-      description: 'Escolher um diretório no computador',
-      detail: 'Processa todos os arquivos .jrxml da pasta selecionada'
+      label: vscode.l10n.t('$(folder-opened) Select Folder...'),
+      description: vscode.l10n.t('Choose a directory on this computer'),
+      detail: vscode.l10n.t('Process all .jrxml files in the selected folder')
     },
     {
       id: 'files',
       label: '$(files) Selecionar Arquivos .jrxml...',
-      description: 'Multi-seleção de arquivos',
-      detail: 'Escolher múltiplos relatórios .jrxml específicos'
+      description: vscode.l10n.t('Select Multiple Files'),
+      detail: vscode.l10n.t('Choose specific .jrxml reports')
     }
   );
   if (activeJrxmlPath) {
     items.push({
       id: 'active',
-      label: `$(file-code) Arquivo Ativo no Editor (${path.basename(activeJrxmlPath)})`,
+      label: vscode.l10n.t('$(file-code) Active Editor File ({0})', path.basename(activeJrxmlPath)),
       description: activeJrxmlPath,
-      detail: 'Fallback: processa apenas o relatório .jrxml aberto atualmente'
+      detail: vscode.l10n.t('Process only the currently open .jrxml report')
     });
   }
 
   const picked = await vscode.window.showQuickPick(items, {
-    title: 'Jasper: Origem dos Relatórios (.jrxml)',
-    placeHolder: 'Escolha a pasta ou arquivos .jrxml para processar em lote'
+    title: vscode.l10n.t('Jasper: Report Source (.jrxml)'),
+    placeHolder: vscode.l10n.t('Choose a folder or .jrxml files for batch processing')
   });
 
   if (!picked) {
@@ -540,7 +540,7 @@ async function promptInputSourcePaths(): Promise<{
       return { inputPaths: [workspaceFolders[0].uri.fsPath], recursive: true };
     }
     const chosenFolder = await vscode.window.showWorkspaceFolderPick({
-      placeHolder: 'Selecione a pasta do workspace para processar em lote'
+      placeHolder: vscode.l10n.t('Select a workspace folder for batch processing')
     });
     if (!chosenFolder) {
       return undefined;
@@ -553,7 +553,7 @@ async function promptInputSourcePaths(): Promise<{
       canSelectFiles: false,
       canSelectFolders: true,
       canSelectMany: false,
-      openLabel: 'Selecionar Pasta com .jrxml'
+      openLabel: vscode.l10n.t('Select Folder Containing .jrxml Files')
     });
     if (!folderUris || folderUris.length === 0) {
       return undefined;
@@ -562,11 +562,11 @@ async function promptInputSourcePaths(): Promise<{
     const recursivePick = await vscode.window.showQuickPick(
       [
         {
-          label: '$(check) Sim — Incluir subpastas recursivamente (Padrão)',
+          label: vscode.l10n.t('$(check) Yes — Include subfolders recursively (Default)'),
           value: true
         },
         {
-          label: '$(dash) Não — Apenas arquivos na raiz da pasta selecionada',
+          label: vscode.l10n.t('$(dash) No — Only files at the root of the selected folder'),
           value: false
         }
       ],
@@ -589,7 +589,7 @@ async function promptInputSourcePaths(): Promise<{
     canSelectFiles: true,
     canSelectFolders: false,
     canSelectMany: true,
-    openLabel: 'Selecionar Relatórios .jrxml',
+    openLabel: vscode.l10n.t('Select .jrxml Reports'),
     filters: { 'JasperReports JRXML': ['jrxml'] }
   });
   if (!fileUris || fileUris.length === 0) {
@@ -617,14 +617,14 @@ async function promptBatchExportOptions(
       [
         {
           label: '$(file-pdf) PDF (.pdf)',
-          description: 'Padrão (--format pdf)',
-          detail: 'Compila, preenche com a conexão ativa e exporta para PDF',
+          description: vscode.l10n.t('Default (--format pdf)'),
+          detail: vscode.l10n.t('Compile, fill using the active connection, and export to PDF'),
           format: 'pdf' as BatchFormat
         },
         {
           label: '$(package) Jasper Compilado (.jasper)',
           description: '--format jasper',
-          detail: 'Compila os relatórios .jrxml gerando binários .jasper',
+          detail: vscode.l10n.t('Compile .jrxml reports into .jasper files'),
           format: 'jasper' as BatchFormat
         },
         {
@@ -635,8 +635,8 @@ async function promptBatchExportOptions(
         }
       ],
       {
-        title: 'Jasper Batch Export: Formato de Saída (--format)',
-        placeHolder: 'Selecione o formato de exportação em lote'
+        title: vscode.l10n.t('Jasper Batch Export: Output Format (--format)'),
+        placeHolder: vscode.l10n.t('Select the batch export format')
       }
     );
 
@@ -650,26 +650,26 @@ async function promptBatchExportOptions(
     [
       {
         id: 'same' as const,
-        label: '$(folder) Mesma pasta de cada arquivo fonte (Padrão)',
-        description: 'Salva o arquivo gerado ao lado do .jrxml original',
+        label: vscode.l10n.t('$(folder) Same folder as each source file (Default)'),
+        description: vscode.l10n.t('Save the generated file next to the original .jrxml'),
         writeReportFile: false
       },
       {
         id: 'custom' as const,
-        label: '$(folder-opened) Escolher diretório de saída (--output-dir)...',
-        description: 'Consolidar todos os arquivos gerados em uma pasta específica',
+        label: vscode.l10n.t('$(folder-opened) Choose output directory (--output-dir)...'),
+        description: vscode.l10n.t('Put all generated files in a specific folder'),
         writeReportFile: false
       },
       {
         id: 'custom_with_report' as const,
-        label: '$(json) Escolher diretório de saída + Salvar batch-report-<timestamp>.json...',
-        description: 'Salva arquivos gerados e relatório JSON detalhado na pasta escolhida',
+        label: vscode.l10n.t('$(json) Choose output directory and save batch-report-<timestamp>.json...'),
+        description: vscode.l10n.t('Save generated files and the detailed JSON report in the selected folder'),
         writeReportFile: true
       }
     ],
     {
-      title: 'Jasper Batch: Diretório de Saída (--output-dir)',
-      placeHolder: 'Onde deseja salvar os arquivos gerados?'
+      title: vscode.l10n.t('Jasper Batch: Output Directory (--output-dir)'),
+      placeHolder: vscode.l10n.t('Where would you like to save the generated files?')
     }
   );
 
@@ -683,7 +683,7 @@ async function promptBatchExportOptions(
       canSelectFiles: false,
       canSelectFolders: true,
       canSelectMany: false,
-      openLabel: 'Selecionar Diretório de Saída'
+      openLabel: vscode.l10n.t('Select Output Directory')
     });
     if (!chosenDir || chosenDir.length === 0) {
       return undefined;
@@ -694,34 +694,34 @@ async function promptBatchExportOptions(
   const concurrencyPick = await vscode.window.showQuickPick(
     [
       {
-        label: '$(pulse) 3 processos simultâneos (Padrão)',
+        label: vscode.l10n.t('$(pulse) 3 concurrent processes (Default)'),
         description: '--max-concurrent 3',
         value: 3
       },
       {
-        label: '$(debug-step-over) 1 processo por vez (Sequencial)',
+        label: vscode.l10n.t('$(debug-step-over) 1 process at a time (Sequential)'),
         description: '--max-concurrent 1',
         value: 1
       },
       {
-        label: '$(pulse) 2 processos simultâneos',
+        label: vscode.l10n.t('$(pulse) 2 concurrent processes'),
         description: '--max-concurrent 2',
         value: 2
       },
       {
-        label: '$(rocket) 5 processos simultâneos',
+        label: vscode.l10n.t('$(rocket) 5 concurrent processes'),
         description: '--max-concurrent 5',
         value: 5
       },
       {
         label: '$(settings-gear) Definir paralelismo personalizado...',
-        description: 'Informar número de processos simultâneos',
+        description: vscode.l10n.t('Enter the number of concurrent processes'),
         value: -1
       }
     ],
     {
       title: 'Jasper Batch: Paralelismo (--max-concurrent)',
-      placeHolder: 'Selecione o máximo de processos Java simultâneos'
+      placeHolder: vscode.l10n.t('Select the maximum number of concurrent Java processes')
     }
   );
 
@@ -732,13 +732,13 @@ async function promptBatchExportOptions(
   let maxConcurrent = concurrencyPick.value;
   if (maxConcurrent === -1) {
     const customInput = await vscode.window.showInputBox({
-      title: 'Jasper Batch: Paralelismo Máximo (--max-concurrent)',
-      prompt: 'Informe o número máximo de processos simultâneos (1 a 16)',
+      title: vscode.l10n.t('Jasper Batch: Maximum Concurrency (--max-concurrent)'),
+      prompt: vscode.l10n.t('Enter the maximum number of concurrent processes (1 to 16)'),
       value: '3',
       validateInput: (val) => {
         const num = Number(val);
         if (!Number.isInteger(num) || num < 1 || num > 16) {
-          return 'Informe um número inteiro entre 1 e 16.';
+          return vscode.l10n.t('Enter an integer between 1 and 16.');
         }
         return undefined;
       }
@@ -816,7 +816,7 @@ async function executeBatchCommand(params: {
   const files = collectJrxmlFiles(inputPaths, recursive);
   if (files.length === 0) {
     void vscode.window.showWarningMessage(
-      'Nenhum arquivo .jrxml encontrado na seleção ou diretório informado.'
+      vscode.l10n.t('No .jrxml files found in the selection or directory.')
     );
     return undefined;
   }
@@ -842,9 +842,7 @@ async function executeBatchCommand(params: {
     '================================================================================'
   );
   outputChannel.appendLine(
-    `[${startTimestamp}] Iniciando ${operationLabel} | Arquivos: ${files.length} | Formato: ${format} | Paralelismo: ${maxConcurrent} | Recursivo: ${recursive ? 'sim' : 'não'}${
-      outputDir ? ` | Output Dir: ${outputDir}` : ''
-    }${activeProfile ? ` | Conexão: ${activeProfile.name}` : ''}`
+    vscode.l10n.t('[{0}] Starting {1} | Files: {2} | Format: {3} | Concurrency: {4} | Recursive: {5}{6}{7}', startTimestamp, operationLabel, files.length, format, maxConcurrent, recursive ? 'sim' : vscode.l10n.t('no'), outputDir ? ` | Output Dir: ${outputDir}` : '', activeProfile ? vscode.l10n.t(' | Connection: {0}', activeProfile.name) : '')
   );
 
   let wasCancelled = false;
@@ -854,15 +852,15 @@ async function executeBatchCommand(params: {
       location: vscode.ProgressLocation.Notification,
       title:
         mode === 'compile'
-          ? 'Jasper: Compilando em Lote'
-          : `Jasper: Exportando em Lote (${format.toUpperCase()})`,
+          ? vscode.l10n.t('Jasper: Batch Compiling')
+          : vscode.l10n.t('Jasper: Batch Exporting ({0})', format.toUpperCase()),
       cancellable: true
     },
     async (progress, token) => {
       token.onCancellationRequested(() => {
         wasCancelled = true;
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] Cancelamento solicitado pelo usuário. Aguardando conclusão dos processos em andamento...`
+          vscode.l10n.t('[{0}] Cancellation requested. Waiting for running processes to finish...', new Date().toLocaleTimeString('pt-BR'))
         );
       });
 
@@ -899,13 +897,11 @@ async function executeBatchCommand(params: {
           const ts = new Date().toLocaleTimeString('pt-BR');
           if (itemResult.success) {
             outputChannel.appendLine(
-              `[${ts}] [SUCESSO] (${completed}/${total}) ${fileName} -> ${
-                itemResult.outputPath ? path.basename(itemResult.outputPath) : ''
-              } (${itemResult.executionTimeMs}ms)`
+              vscode.l10n.t('[{0}] [SUCCESS] ({1}/{2}) {3} -> {4} ({5}ms)', ts, completed, total, fileName, itemResult.outputPath ? path.basename(itemResult.outputPath) : '', itemResult.executionTimeMs)
             );
           } else {
             outputChannel.appendLine(
-              `[${ts}] [FALHA] (${completed}/${total}) ${fileName} (${itemResult.executionTimeMs}ms) -> ${itemResult.error}`
+              vscode.l10n.t('[{0}] [FAILURE] ({1}/{2}) {3} ({4}ms) -> {5}', ts, completed, total, fileName, itemResult.executionTimeMs, String(itemResult.error))
             );
           }
         }
@@ -922,37 +918,31 @@ async function executeBatchCommand(params: {
 
   outputChannel.appendLine(
     `[${endTimestamp}] ${operationLabel} ${
-      wasCancelled ? 'cancelado' : 'concluído'
+      wasCancelled ? 'cancelado' : vscode.l10n.t('completed')
     } -> Sucessos: ${result.succeeded}, Falhas: ${result.failed}${
       result.cancelled ? `, Cancelados: ${result.cancelled}` : ''
     }, Tempo: ${result.totalTimeMs}ms (${durationSec}s)`
   );
   if (result.reportFilePath) {
     outputChannel.appendLine(
-      `[${endTimestamp}] Relatório JSON salvo em: ${result.reportFilePath}`
+      vscode.l10n.t('[{0}] JSON report saved to: {1}', endTimestamp, result.reportFilePath)
     );
   }
   outputChannel.appendLine(
     '================================================================================'
   );
 
-  const toastMessage = `${operationLabel} ${
-    wasCancelled ? 'cancelado' : 'concluído'
-  }: ${result.succeeded} ${result.succeeded === 1 ? 'sucesso' : 'sucessos'}, ${
-    result.failed
-  } ${result.failed === 1 ? 'falha' : 'falhas'} em ${durationSec}s (Sucessos: ${
-    result.succeeded
-  }, Falhas: ${result.failed}, Tempo: ${result.totalTimeMs}ms)`;
+  const toastMessage = vscode.l10n.t('{0} {1}: {2} {3}, {4} {5} in {6}s (Succeeded: {7}, Failed: {8}, Time: {9}ms)', operationLabel, wasCancelled ? 'cancelado' : vscode.l10n.t('completed'), result.succeeded, result.succeeded === 1 ? vscode.l10n.t('succeeded') : 'sucessos', result.failed, result.failed === 1 ? vscode.l10n.t('failed') : 'falhas', durationSec, result.succeeded, result.failed, result.totalTimeMs);
 
   if (result.failed > 0 || wasCancelled) {
-    void vscode.window.showWarningMessage(toastMessage, 'Ver Log').then((action) => {
-      if (action === 'Ver Log') {
+    void vscode.window.showWarningMessage(toastMessage, vscode.l10n.t('View Log')).then((action) => {
+      if (action === vscode.l10n.t('View Log')) {
         outputChannel.show(true);
       }
     });
   } else {
-    void vscode.window.showInformationMessage(toastMessage, 'Ver Log').then((action) => {
-      if (action === 'Ver Log') {
+    void vscode.window.showInformationMessage(toastMessage, vscode.l10n.t('View Log')).then((action) => {
+      if (action === vscode.l10n.t('View Log')) {
         outputChannel.show(true);
       }
     });
@@ -1008,15 +998,15 @@ async function promptForLocalReportFile(
     }));
 
   items.push({
-    label: '$(folder-opened) Selecionar outro arquivo (.jrxml / .jasper) no computador...',
-    description: 'Abrir seletor de arquivos do sistema',
+    label: vscode.l10n.t('$(folder-opened) Select another file (.jrxml / .jasper)...'),
+    description: vscode.l10n.t('Open the system file picker'),
     alwaysShow: true,
     browseDisk: true
   });
 
   const picked = await vscode.window.showQuickPick(items, {
     title,
-    placeHolder: 'Selecione um relatório .jrxml ou .jasper',
+    placeHolder: vscode.l10n.t('Select a .jrxml or .jasper report'),
     matchOnDescription: true
   });
 
@@ -1029,7 +1019,7 @@ async function promptForLocalReportFile(
       canSelectFiles: true,
       canSelectFolders: false,
       canSelectMany: false,
-      openLabel: 'Selecionar Relatório',
+      openLabel: vscode.l10n.t('Select Report'),
       filters: {
         'Relatórios JasperReports (.jrxml, .jasper)': ['jrxml', 'jasper']
       }
@@ -1096,7 +1086,7 @@ async function executeCompareReportsCommand(
   }
 
   if (!fileA) {
-    fileA = await promptForLocalReportFile('Jasper Diff: Selecione o Relatório A (Origem)');
+    fileA = await promptForLocalReportFile(vscode.l10n.t('Jasper Diff: Select Report A (Source)'));
     if (!fileA) {
       return;
     }
@@ -1104,7 +1094,7 @@ async function executeCompareReportsCommand(
 
   if (!fileB) {
     fileB = await promptForLocalReportFile(
-      `Jasper Diff: Comparar "${path.basename(fileA)}" com...`,
+      vscode.l10n.t('Jasper Diff: Compare "{0}" with...', path.basename(fileA)),
       fileA
     );
     if (!fileB) {
@@ -1154,7 +1144,7 @@ async function executeCompareWithServerCommand(
 ): Promise<void> {
   if (!serverManager || !serverClient) {
     void vscode.window.showErrorMessage(
-      'Serviço JasperServer não está disponível para comparação.'
+      vscode.l10n.t('JasperServer is unavailable for comparison.')
     );
     return;
   }
@@ -1184,7 +1174,7 @@ async function executeCompareWithServerCommand(
 
   if (!localFilePath) {
     localFilePath = await promptForLocalReportFile(
-      'Jasper Diff: Selecione o Relatório Local para comparar com o JasperServer'
+      vscode.l10n.t('Jasper Diff: Select a local report to compare with JasperServer')
     );
     if (!localFilePath) {
       return;
@@ -1207,17 +1197,17 @@ async function executeCompareWithServerCommand(
               id: 'mapped' as const,
               label: `$(cloud) ${mappedOrigin.resourceName} (${originProfile.name})`,
               description: mappedOrigin.resourceUri,
-              detail: 'Recurso original vinculado a este arquivo local'
+              detail: vscode.l10n.t('Original resource linked to this local file')
             },
             {
               id: 'choose' as const,
-              label: '$(search) Escolher outro recurso no JasperServer...',
-              description: 'Selecionar manualmente outro relatório no repositório'
+              label: vscode.l10n.t('$(search) Choose another resource on JasperServer...'),
+              description: vscode.l10n.t('Select another report in the repository')
             }
           ],
           {
-            title: 'Comparar com JasperServer',
-            placeHolder: 'Selecione o recurso do servidor para comparar'
+            title: vscode.l10n.t('Compare with JasperServer'),
+            placeHolder: vscode.l10n.t('Select the server resource to compare')
           }
         );
 
@@ -1240,7 +1230,7 @@ async function executeCompareWithServerCommand(
       const profiles = serverManager.getProfiles();
       if (profiles.length === 0) {
         void vscode.window.showWarningMessage(
-          'Nenhum servidor JasperServer configurado. Adicione um servidor primeiro.'
+          vscode.l10n.t('No JasperServer is configured. Add a server first.')
         );
         return;
       }
@@ -1251,8 +1241,8 @@ async function executeCompareWithServerCommand(
           profile: p
         })),
         {
-          title: 'Selecione o Servidor JasperServer',
-          placeHolder: 'Escolha o servidor para buscar o relatório'
+          title: vscode.l10n.t('Select JasperServer'),
+          placeHolder: vscode.l10n.t('Select the server to search for the report')
         }
       );
       if (!pickedProfile) {
@@ -1287,15 +1277,15 @@ async function executeCompareWithServerCommand(
     }));
 
     pickItems.push({
-      label: '$(edit) Informar URI do relatório manualmente...',
+      label: vscode.l10n.t('$(edit) Enter the report URI manually...'),
       description: `Ex: /reports/${path.basename(localFilePath)}`,
       alwaysShow: true,
       manualInput: true
     });
 
     const chosenResource = await vscode.window.showQuickPick(pickItems, {
-      title: `Comparar com JasperServer (${profile.name})`,
-      placeHolder: 'Selecione o relatório do servidor ou informe o URI',
+      title: vscode.l10n.t('Compare with JasperServer ({0})', profile.name),
+      placeHolder: vscode.l10n.t('Select a server report or enter its URI'),
       matchOnDescription: true
     });
 
@@ -1305,8 +1295,8 @@ async function executeCompareWithServerCommand(
 
     if (chosenResource.manualInput) {
       const manualUri = await vscode.window.showInputBox({
-        title: `URI do Relatório no JasperServer (${profile.name})`,
-        prompt: 'Informe o URI completo do relatório no JasperServer',
+        title: vscode.l10n.t('JasperServer Report URI ({0})', profile.name),
+        prompt: vscode.l10n.t('Enter the full report URI on JasperServer'),
         value: `/reports/${path.basename(localFilePath)}`,
         placeHolder: 'Ex: /reports/hospitalar/Atendimento.jrxml'
       });
@@ -1335,7 +1325,7 @@ async function executeCompareWithServerCommand(
     const serverXmlContent = await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: `JasperServer: Baixando "${targetName}" de ${targetProfile.name} para comparação...`,
+        title: vscode.l10n.t('JasperServer: Downloading "{0}" from {1} for comparison...', targetName, targetProfile.name),
         cancellable: false
       },
       async () => {
@@ -1363,12 +1353,12 @@ async function executeCompareWithServerCommand(
     const errMessage =
       error instanceof Error
         ? error.message
-        : 'Falha ao obter relatório do JasperServer para comparação.';
+        : vscode.l10n.t('Could not retrieve the JasperServer report for comparison.');
     outputChannel.appendLine(
-      `[${new Date().toLocaleTimeString('pt-BR')}] [ReportDiff] ERRO ao baixar "${targetUri}": ${errMessage}`
+      vscode.l10n.t('[{0}] [ReportDiff] ERROR downloading "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), targetUri, errMessage)
     );
     void vscode.window.showErrorMessage(
-      `Falha ao comparar com servidor "${targetProfile.name}": ${errMessage}`
+      vscode.l10n.t('Could not compare with server "{0}": {1}', targetProfile.name, errMessage)
     );
   }
 }

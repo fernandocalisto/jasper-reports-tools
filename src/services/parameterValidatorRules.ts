@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import { JrxmlField, JrxmlParameter, JrxmlParameterCondition } from './jrxmlParser';
 
 export type ValidationRuleType =
@@ -203,18 +204,18 @@ export function validateJavaType(value: any, className?: string): boolean {
 
 export function getTypeValidationErrorMessage(className?: string): string {
   if (isIntegerType(className)) {
-    return 'Esperado número inteiro';
+    return vscode.l10n.t('Expected an integer');
   }
   if (isDecimalType(className)) {
-    return 'Esperado valor numérico';
+    return vscode.l10n.t('Expected a numeric value');
   }
   if (isBooleanType(className)) {
-    return 'Esperado valor booleano (true/false)';
+    return vscode.l10n.t('Expected a boolean value (true/false)');
   }
   if (isJavaDateType(className)) {
-    return 'Data inválida';
+    return vscode.l10n.t('Invalid date');
   }
-  return `Valor incompatível com o tipo ${className || 'String'}`;
+  return vscode.l10n.t('Value is incompatible with type {0}', className || 'String');
 }
 
 function getDaysInMonth(year: number, month: number): number {
@@ -323,15 +324,15 @@ export function inRange(value: any, min?: number, max?: number): boolean {
 
 export function getRangeErrorMessage(min?: number, max?: number): string {
   if (min !== undefined && max !== undefined) {
-    return `Valor fora do range ${min}-${max}`;
+    return vscode.l10n.t('Value is outside the range {0}–{1}', min, max);
   }
   if (min !== undefined) {
-    return `Valor fora do range (mínimo: ${min})`;
+    return vscode.l10n.t('Value is outside the range (minimum: {0})', min);
   }
   if (max !== undefined) {
-    return `Valor fora do range (máximo: ${max})`;
+    return vscode.l10n.t('Value is outside the range (maximum: {0})', max);
   }
-  return 'Valor fora do range permitido';
+  return vscode.l10n.t('Value is outside the allowed range');
 }
 
 function resolveCondition(param: JrxmlParameter): JrxmlParameterCondition | undefined {
@@ -422,15 +423,15 @@ export function validateConditionalDependency(
 export function getConditionalErrorMessage(context: ValidationContext): string {
   const condition = resolveCondition(context.parameter);
   if (!condition) {
-    return 'Parâmetro condicional obrigatório';
+    return vscode.l10n.t('Conditionally required parameter');
   }
   if (condition.value !== undefined) {
-    return `Obrigatório quando "${condition.parameter}" é "${condition.value}"`;
+    return vscode.l10n.t('Required when "{0}" is "{1}"', condition.parameter, condition.value);
   }
   if (Array.isArray(condition.values) && condition.values.length > 0) {
-    return `Obrigatório quando "${condition.parameter}" está em [${condition.values.join(', ')}]`;
+    return vscode.l10n.t('Required when "{0}" is one of [{1}]', condition.parameter, condition.values.join(', '));
   }
-  return `Obrigatório quando "${condition.parameter}" está preenchido`;
+  return vscode.l10n.t('Required when "{0}" is filled in', condition.parameter);
 }
 
 export function areJavaTypesCompatible(
@@ -471,7 +472,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'required',
     severity: 'error',
-    message: 'Parâmetro obrigatório',
+    message: vscode.l10n.t('Required parameter'),
     validate: (v, ctx) => {
       // Se o parâmetro possui regra condicional, a obrigatoriedade é tratada pela regra 'conditional'
       if (ctx.parameter.conditional || ctx.parameter.dependsOn) {
@@ -489,7 +490,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'type',
     severity: 'error',
-    message: 'Esperado valor compatível com o tipo do parâmetro',
+    message: vscode.l10n.t('Expected a value compatible with the parameter type'),
     getMessage: (_v, ctx) => getTypeValidationErrorMessage(ctx.parameter.className),
     validate: (v, ctx) => {
       if (isEmptyValue(v)) {
@@ -503,7 +504,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'format',
     severity: 'error',
-    message: 'Data inválida',
+    message: vscode.l10n.t('Invalid date'),
     validate: (v, ctx) => {
       if (isEmptyValue(v) || !isJavaDateType(ctx.parameter.className)) {
         return true;
@@ -516,7 +517,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'range',
     severity: 'warning',
-    message: 'Valor fora do range permitido',
+    message: vscode.l10n.t('Value is outside the allowed range'),
     getMessage: (_v, ctx) => getRangeErrorMessage(ctx.parameter.min, ctx.parameter.max),
     validate: (v, ctx) => {
       if (isEmptyValue(v) || !isNumericType(ctx.parameter.className)) {
@@ -537,7 +538,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'pattern',
     severity: 'warning',
-    message: 'Formato inválido',
+    message: vscode.l10n.t('Invalid format'),
     validate: (v, ctx) => {
       if (isEmptyValue(v) || !ctx.parameter.pattern) {
         return true;
@@ -557,7 +558,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'enum',
     severity: 'error',
-    message: 'Valor não permitido',
+    message: vscode.l10n.t('Value is not allowed'),
     validate: (v, ctx) => {
       if (
         isEmptyValue(v) ||
@@ -577,7 +578,7 @@ export const BUILTIN_RULES: ValidationRule[] = [
   {
     type: 'conditional',
     severity: 'error',
-    message: 'Parâmetro condicional obrigatório',
+    message: vscode.l10n.t('Conditionally required parameter'),
     getMessage: (_v, ctx) => getConditionalErrorMessage(ctx),
     validate: (v, ctx) => validateConditionalDependency(v, ctx)
   }

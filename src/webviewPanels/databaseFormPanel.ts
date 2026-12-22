@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -59,7 +60,7 @@ export class DatabaseFormPanel {
       ? vscode.window.activeTextEditor.viewColumn
       : vscode.ViewColumn.One;
 
-    const title = profile ? `Editar Conexão: ${profile.name}` : 'Nova Conexão Jasper';
+    const title = profile ? vscode.l10n.t('Edit Connection: {0}', profile.name) : vscode.l10n.t('New Jasper Connection');
 
     if (DatabaseFormPanel.currentPanel) {
       DatabaseFormPanel.currentPanel.currentProfile = profile;
@@ -80,7 +81,7 @@ export class DatabaseFormPanel {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot]
+        localResourceRoots: [webviewRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -124,7 +125,7 @@ export class DatabaseFormPanel {
           canSelectFolders: false,
           canSelectMany: false,
           openLabel: 'Selecionar Driver JAR',
-          title: 'Selecione o arquivo .jar do Driver JDBC',
+          title: vscode.l10n.t('Select the JDBC driver .jar file'),
           filters: {
             'Arquivos JAR': ['jar'],
             'Todos os Arquivos': ['*']
@@ -185,7 +186,7 @@ export class DatabaseFormPanel {
           );
 
           void vscode.window.showInformationMessage(
-            `Conexão "${savedProfile.name}" salva com sucesso.`
+            vscode.l10n.t('Connection "{0}" saved.', savedProfile.name)
           );
           this.panel.dispose();
         } catch (error) {
@@ -227,7 +228,7 @@ export class DatabaseFormPanel {
       .replace(/\{\{styleUri\}\}/g, styleUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   public dispose(): void {

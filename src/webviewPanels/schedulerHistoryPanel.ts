@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -73,7 +74,7 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
       ? vscode.window.activeTextEditor.viewColumn
       : vscode.ViewColumn.One;
 
-    const title = `Execuções: ${job.name}`;
+    const title = vscode.l10n.t('Executions: {0}', job.name);
 
     if (SchedulerHistoryPanel.currentPanel) {
       const existing = SchedulerHistoryPanel.currentPanel;
@@ -98,7 +99,7 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot]
+        localResourceRoots: [webviewRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -182,12 +183,12 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
           this.highlightExecutionId = exec.id;
           this.schedulerTreeProvider.refresh();
           void vscode.window.showInformationMessage(
-            `Execução imediata iniciada para "${this.currentJob.name}"!`
+            vscode.l10n.t('Started immediate execution for "{0}"!', this.currentJob.name)
           );
           await this.loadExecutionsPage(0);
         } catch (error) {
           const errMsg = error instanceof Error ? error.message : String(error);
-          void vscode.window.showErrorMessage(`Falha ao executar agendamento: ${errMsg}`);
+          void vscode.window.showErrorMessage(vscode.l10n.t('Could not run schedule: {0}', errMsg));
         }
         break;
       }
@@ -210,12 +211,12 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
           await this.schedulerService.cancelExecution(executionId, this.currentProfile);
           this.schedulerTreeProvider.refresh();
           void vscode.window.showInformationMessage(
-            `Execução #${executionId} cancelada com sucesso.`
+            vscode.l10n.t('Execution #{0} canceled.', executionId)
           );
           await this.loadExecutionsPage(this.currentOffset);
         } catch (error) {
           const errMsg = error instanceof Error ? error.message : String(error);
-          void vscode.window.showErrorMessage(`Erro ao cancelar execução: ${errMsg}`);
+          void vscode.window.showErrorMessage(vscode.l10n.t('Could not cancel execution: {0}', errMsg));
         }
         break;
       }
@@ -233,7 +234,7 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
       : undefined;
 
     const saveUri = await vscode.window.showSaveDialog({
-      title: `Salvar Output da Execução #${executionId}`,
+      title: vscode.l10n.t('Save Output of Execution #{0}', executionId),
       defaultUri,
       filters: {
         [this.currentJob.outputFormat]: [ext],
@@ -249,7 +250,7 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
       const bytes = await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: `JasperServer: Baixando output da execução #${executionId}...`,
+          title: vscode.l10n.t('JasperServer: Downloading output of execution #{0}...', executionId),
           cancellable: false
         },
         async () =>
@@ -258,19 +259,19 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
 
       fs.writeFileSync(saveUri.fsPath, Buffer.from(bytes));
       this.outputChannel.appendLine(
-        `[JasperServer Scheduler] Output da execução #${executionId} salvo em: ${saveUri.fsPath}`
+        vscode.l10n.t('[JasperServer Scheduler] Output of execution #{0} saved to: {1}', executionId, saveUri.fsPath)
       );
 
       const action = await vscode.window.showInformationMessage(
-        `Output salvo em "${path.basename(saveUri.fsPath)}".`,
-        'Abrir Arquivo'
+        vscode.l10n.t('Output saved to "{0}".', path.basename(saveUri.fsPath)),
+        vscode.l10n.t('Open File')
       );
-      if (action === 'Abrir Arquivo') {
+      if (action === vscode.l10n.t('Open File')) {
         await vscode.env.openExternal(saveUri);
       }
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error);
-      void vscode.window.showErrorMessage(`Falha ao baixar output: ${errMsg}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('Could not download output: {0}', errMsg));
     }
   }
 
@@ -301,7 +302,7 @@ export class SchedulerHistoryPanel implements vscode.Disposable {
       .replace(/\{\{styleUri\}\}/g, styleUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   public dispose(): void {

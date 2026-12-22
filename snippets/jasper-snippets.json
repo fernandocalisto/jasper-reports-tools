@@ -1,7 +1,7 @@
 {
   "Jasper TextField": {
     "prefix": "jtf",
-    "description": "Bloco <textField> completo com reportElement, textElement e textFieldExpression",
+    "description": "Complete <textField> with reportElement, textElement, and textFieldExpression / Bloco <textField> completo com reportElement, textElement e textFieldExpression",
     "body": [
       "<textField isBlankWhenNull=\"${1:true}\">",
       "\t<reportElement x=\"${2:0}\" y=\"${3:0}\" width=\"${4:100}\" height=\"${5:20}\" uuid=\"${6:$UUID}\"/>",
@@ -14,7 +14,7 @@
   },
   "Jasper Band": {
     "prefix": "jband",
-    "description": "Bloco <band> com splitType=\"Stretch\"",
+    "description": "<band> with splitType=\"Stretch\" / Bloco <band> com splitType=\"Stretch\"",
     "body": [
       "<band height=\"${1:20}\" splitType=\"${2:Stretch}\">",
       "\t$0",
@@ -23,7 +23,7 @@
   },
   "Jasper Parameter": {
     "prefix": "jparam",
-    "description": "Declaração de <parameter> com defaultValueExpression opcional",
+    "description": "<parameter> declaration with an optional defaultValueExpression / Declaração de <parameter> com defaultValueExpression opcional",
     "body": [
       "<parameter name=\"${1:NM_PARAMETRO}\" class=\"${2|java.lang.String,java.lang.Integer,java.lang.Long,java.math.BigDecimal,java.util.Date,java.lang.Boolean|}\" isForPrompting=\"${3:true}\">",
       "\t<parameterDescription><![CDATA[${4:Descrição do parâmetro}]]></parameterDescription>",
@@ -33,7 +33,7 @@
   },
   "Jasper Field": {
     "prefix": "jfield",
-    "description": "Declaração de <field> da query SQL",
+    "description": "<field> declaration for a SQL query / Declaração de <field> da query SQL",
     "body": [
       "<field name=\"${1:NM_CAMPO}\" class=\"${2|java.lang.String,java.lang.Integer,java.lang.Long,java.math.BigDecimal,java.util.Date,java.sql.Timestamp,java.lang.Boolean,java.lang.Double|}\">",
       "\t<fieldDescription><![CDATA[${3:}]]></fieldDescription>",
@@ -42,7 +42,7 @@
   },
   "Jasper Image": {
     "prefix": "jimg",
-    "description": "Bloco <image> com onErrorType=\"Icon\"",
+    "description": "<image> with onErrorType=\"Icon\" / Bloco <image> com onErrorType=\"Icon\"",
     "body": [
       "<image scaleImage=\"${1:RetainShape}\" onErrorType=\"${2:Icon}\">",
       "\t<reportElement x=\"${3:0}\" y=\"${4:0}\" width=\"${5:80}\" height=\"${6:40}\" uuid=\"${7:$UUID}\"/>",
@@ -52,7 +52,7 @@
   },
   "Jasper Subreport": {
     "prefix": "jsub",
-    "description": "Bloco <subreport> com connectionExpression e subreportExpression",
+    "description": "<subreport> with connectionExpression and subreportExpression / Bloco <subreport> com connectionExpression e subreportExpression",
     "body": [
       "<subreport>",
       "\t<reportElement x=\"${1:0}\" y=\"${2:0}\" width=\"${3:555}\" height=\"${4:40}\" uuid=\"${5:$UUID}\"/>",
@@ -66,7 +66,7 @@
   },
   "Jasper Currency TextField (BR)": {
     "prefix": "jcurrency",
-    "description": "Bloco <textField> formatado em moeda brasileira (R$ #,##0.00)",
+    "description": "<textField> formatted as Brazilian currency (R$ #,##0.00) / Bloco <textField> formatado em moeda brasileira (R$ #,##0.00)",
     "body": [
       "<textField pattern=\"${1:R\\$ #,##0.00}\" isBlankWhenNull=\"true\">",
       "\t<reportElement x=\"${2:0}\" y=\"${3:0}\" width=\"${4:100}\" height=\"${5:20}\" uuid=\"${6:$UUID}\"/>",
@@ -79,7 +79,7 @@
   },
   "Jasper Date TextField (BR)": {
     "prefix": "jdate",
-    "description": "Bloco <textField> formatado em data brasileira (dd/MM/yyyy)",
+    "description": "<textField> with a Brazilian date format (dd/MM/yyyy) / Bloco <textField> formatado em data brasileira (dd/MM/yyyy)",
     "body": [
       "<textField pattern=\"${1:dd/MM/yyyy}\" isBlankWhenNull=\"true\">",
       "\t<reportElement x=\"${2:0}\" y=\"${3:0}\" width=\"${4:80}\" height=\"${5:20}\" uuid=\"${6:$UUID}\"/>",
@@ -92,7 +92,7 @@
   },
   "Jasper Page Footer": {
     "prefix": "jpage",
-    "description": "Bloco <pageFooter> com numeração de página Page $V{PAGE_NUMBER} of $V{PAGE_COUNT}",
+    "description": "<pageFooter> with page numbering / Bloco <pageFooter> com numeração de página Page $V{PAGE_NUMBER} of $V{PAGE_COUNT}",
     "body": [
       "<pageFooter>",
       "\t<band height=\"${1:20}\" splitType=\"Stretch\">",
@@ -116,7 +116,7 @@
   },
   "Jasper StaticText": {
     "prefix": "jstatic",
-    "description": "Bloco <staticText> com reportElement, textElement e text",
+    "description": "Complete <staticText> with reportElement, textElement, and text / Bloco <staticText> com reportElement, textElement e text",
     "body": [
       "<staticText>",
       "\t<reportElement x=\"${1:0}\" y=\"${2:0}\" width=\"${3:100}\" height=\"${4:20}\" uuid=\"${5:$UUID}\"/>",
@@ -129,7 +129,7 @@
   },
   "Jasper Variable": {
     "prefix": "jvar",
-    "description": "Declaração de <variable> com calculation e variableExpression",
+    "description": "<variable> declaration with calculation and variableExpression / Declaração de <variable> com calculation e variableExpression",
     "body": [
       "<variable name=\"${1:VL_SOMA}\" class=\"${2|java.math.BigDecimal,java.lang.Integer,java.lang.Long,java.lang.Double,java.lang.String|}\" calculation=\"${3|Sum,Count,Average,Lowest,Highest,Nothing|}\">",
       "\t<variableExpression><![CDATA[${4:\\$F{VL_TOTAL\\}}]]></variableExpression>",
@@ -138,35 +138,35 @@
   },
   "Jasper Expression: If Null-Check": {
     "prefix": "if",
-    "description": "Expressão condicional ternária null-safe: $F{CAMPO} != null ? $F{CAMPO} : \"\"",
+    "description": "Null-safe ternary expression / Expressão condicional ternária null-safe: $F{CAMPO} != null ? $F{CAMPO} : \"\"",
     "body": [
       "\\$F{${1:CAMPO}} != null ? \\$F{${1:CAMPO}} : \"${2:}\"$0"
     ]
   },
   "Jasper Expression: Format Date (SimpleDateFormat)": {
     "prefix": "fmt",
-    "description": "Formata data com SimpleDateFormat(\"dd/MM/yyyy\").format($F{DATA})",
+    "description": "Format a date with SimpleDateFormat / Formata data com SimpleDateFormat(\"dd/MM/yyyy\").format($F{DATA})",
     "body": [
       "new java.text.SimpleDateFormat(\"${1:dd/MM/yyyy}\").format(\\$F{${2:DATA}})$0"
     ]
   },
   "Jasper Expression: Format Money (DecimalFormat)": {
     "prefix": "money",
-    "description": "Formata valor monetário com DecimalFormat(\"#,##0.00\").format($F{VALOR})",
+    "description": "Format currency with DecimalFormat / Formata valor monetário com DecimalFormat(\"#,##0.00\").format($F{VALOR})",
     "body": [
       "new java.text.DecimalFormat(\"${1:#,##0.00}\").format(\\$F{${2:VALOR}})$0"
     ]
   },
   "Jasper Expression: Groovy Null-Safe (?. / ?:)": {
     "prefix": "nullsafe",
-    "description": "Expressão Groovy Safe Navigation e Elvis: $F{CAMPO}?.toString() ?: \"\"",
+    "description": "Groovy safe navigation and Elvis operators / Expressão Groovy Safe Navigation e Elvis: $F{CAMPO}?.toString() ?: \"\"",
     "body": [
       "\\$F{${1:CAMPO}}?.toString() ?: \"${2:}\"$0"
     ]
   },
   "Jasper Expression: Boolean SIM / NÃO": {
     "prefix": "cond",
-    "description": "Expressão condicional booleana: $F{COND} ? \"SIM\" : \"NÃO\"",
+    "description": "Boolean ternary expression / Expressão condicional booleana: $F{COND} ? \"SIM\" : \"NÃO\"",
     "body": [
       "\\$F{${1:COND}} ? \"${2:SIM}\" : \"${3:NÃO}\"$0"
     ]

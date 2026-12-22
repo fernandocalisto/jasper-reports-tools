@@ -66,25 +66,25 @@ export class ExpressionHoverProvider implements vscode.HoverProvider {
     md.isTrusted = true;
 
     md.appendMarkdown(
-      `### $(symbol-operator) Expressão JasperReports — \`<${occ.tagName}>\`\n\n`
+      vscode.l10n.t('### $(symbol-operator) JasperReports Expression — `<{0}>`\n\n', occ.tagName)
     );
     md.appendMarkdown(
-      `[$(edit) Abrir no Expression Editor](${openCmdUri}) &nbsp;|&nbsp; **Linguagem:** \`${occ.language.toUpperCase()}\` &nbsp;|&nbsp; **Contexto:** \`${occ.contextLabel}\`\n\n`
+      vscode.l10n.t('[$(edit) Open in Expression Editor]({0}) &nbsp;|&nbsp; **Language:** `{1}` &nbsp;|&nbsp; **Context:** `{2}`\n\n', openCmdUri, occ.language.toUpperCase(), occ.contextLabel)
     );
-    md.appendCodeblock(occ.expression || '// Expressão vazia', occ.language);
+    md.appendCodeblock(occ.expression || vscode.l10n.t('// Empty expression'), occ.language);
 
     const shortInferred = shortenJavaType(validation.inferredType);
     const shortExpected = shortenJavaType(occ.expectedType);
     md.appendMarkdown(
-      `**Tipo Inferido:** \`${validation.inferredType}\` (${shortInferred}) &nbsp;•&nbsp; **Esperado:** \`${occ.expectedType}\` (${shortExpected})\n\n`
+      vscode.l10n.t('**Inferred Type:** `{0}` ({1}) &nbsp;•&nbsp; **Expected:** `{2}` ({3})\n\n', validation.inferredType, shortInferred, occ.expectedType, shortExpected)
     );
 
     // Seção de Preview com Dados Mock
     if (preview.success) {
       md.appendMarkdown(
-        `**$(play) Preview (Dados Mock):** \`${preview.formattedValue}\` *(${shortenJavaType(
+        vscode.l10n.t('**$(play) Preview (Mock Data):** `{0}` *({1}, {2}ms)*\n\n', preview.formattedValue, shortenJavaType(
           preview.resultType
-        )}, ${preview.executionTimeMs}ms)*\n\n`
+        ), preview.executionTimeMs)
       );
     } else if (preview.error) {
       md.appendMarkdown(
@@ -94,7 +94,7 @@ export class ExpressionHoverProvider implements vscode.HoverProvider {
 
     // Referências utilizadas
     if (validation.references.length > 0) {
-      md.appendMarkdown(`**Referências:**\n`);
+      md.appendMarkdown(vscode.l10n.t('**References:**\n'));
       const seenRefs = new Set<string>();
       for (const ref of validation.references) {
         if (seenRefs.has(ref.raw)) {
@@ -112,9 +112,7 @@ export class ExpressionHoverProvider implements vscode.HoverProvider {
           );
         } else {
           md.appendMarkdown(
-            `- $(error) \`${ref.raw}\` → **Referência inexistente no relatório**${
-              ref.suggestion ? ` *(Sugestão: \`${ref.suggestion}\`)*` : ''
-            }\n`
+            vscode.l10n.t('- $(error) `{0}` → **Reference not found in this report**{1}\n', ref.raw, ref.suggestion ? vscode.l10n.t(' *(Suggestion: `{0}`)*', ref.suggestion) : '')
           );
         }
       }
@@ -123,9 +121,9 @@ export class ExpressionHoverProvider implements vscode.HoverProvider {
 
     // Diagnósticos de Validação
     if (validation.diagnostics.length === 0) {
-      md.appendMarkdown(`$(check) *Expressão válida — nenhum erro de sintaxe ou referência.*`);
+      md.appendMarkdown(vscode.l10n.t('$(check) *Valid expression — no syntax or reference errors.*'));
     } else {
-      md.appendMarkdown(`**Validação (${validation.diagnostics.length}):**\n`);
+      md.appendMarkdown(vscode.l10n.t('**Validation ({0}):**\n', validation.diagnostics.length));
       for (const diag of validation.diagnostics) {
         const icon = diag.severity === 'error' ? '$(error)' : '$(warning)';
         md.appendMarkdown(`- ${icon} ${diag.message}\n`);
@@ -186,8 +184,8 @@ export class ExpressionCodeLensProvider implements vscode.CodeLensProvider {
       // 1. CodeLens principal: "Editar Expressão"
       lenses.push(
         new vscode.CodeLens(range, {
-          title: '$(edit) Editar Expressão',
-          tooltip: `Abrir "${occ.contextLabel}" no Jasper Expression Editor`,
+          title: vscode.l10n.t('$(edit) Edit Expression'),
+          tooltip: vscode.l10n.t('Open "{0}" in Jasper Expression Editor', occ.contextLabel),
           command: 'jasper.openExpressionEditor',
           arguments: [document.uri, occ.id, occ.startLine]
         })
@@ -206,7 +204,7 @@ export class ExpressionCodeLensProvider implements vscode.CodeLensProvider {
       if (errorCount > 0) {
         lenses.push(
           new vscode.CodeLens(range, {
-            title: `$(error) ${errorCount} erro(s) na expressão`,
+            title: vscode.l10n.t('$(error) {0} expression error(s)', errorCount),
             tooltip: validation.diagnostics.map((d) => d.message).join('\n'),
             command: 'jasper.openExpressionEditor',
             arguments: [document.uri, occ.id, occ.startLine]
@@ -224,13 +222,13 @@ export class ExpressionCodeLensProvider implements vscode.CodeLensProvider {
           ? preview.formattedValue.length > 28
             ? `${preview.formattedValue.slice(0, 25)}...`
             : preview.formattedValue
-          : 'Erro runtime';
+          : vscode.l10n.t('Runtime error');
         const warnSuffix = warnCount > 0 ? ` • $(warning) ${warnCount}` : '';
 
         lenses.push(
           new vscode.CodeLens(range, {
             title: `$(symbol-event) ${shortType} → ${previewSnippet}${warnSuffix}`,
-            tooltip: `Tipo inferido: ${validation.inferredType}\nPreview (mock): ${preview.formattedValue}`,
+            tooltip: vscode.l10n.t('Inferred type: {0}\nPreview (mock): {1}', validation.inferredType, preview.formattedValue),
             command: 'jasper.openExpressionEditor',
             arguments: [document.uri, occ.id, occ.startLine]
           })
@@ -280,12 +278,12 @@ export class ExpressionCodeActionProvider implements vscode.CodeActionProvider {
 
     // 1. Quick Fix principal: "Abrir no Expression Editor"
     const openAction = new vscode.CodeAction(
-      'Abrir no Expression Editor',
+      vscode.l10n.t('Open in Expression Editor'),
       vscode.CodeActionKind.QuickFix
     );
     openAction.command = {
       command: 'jasper.openExpressionEditor',
-      title: 'Abrir no Expression Editor',
+      title: vscode.l10n.t('Open in Expression Editor'),
       arguments: [document.uri, occ.id, occ.startLine]
     };
     openAction.isPreferred = true;
@@ -302,7 +300,7 @@ export class ExpressionCodeActionProvider implements vscode.CodeActionProvider {
     for (const diag of validation.diagnostics) {
       if (diag.replacement && diag.suggestion) {
         const fixRefAction = new vscode.CodeAction(
-          `Substituir '${diag.replacement.target}' por '${diag.replacement.value}'`,
+          vscode.l10n.t('Replace \'{0}\' with \'{1}\'', diag.replacement.target, diag.replacement.value),
           vscode.CodeActionKind.QuickFix
         );
         const absStart = occ.contentStartOffset + diag.startOffset;

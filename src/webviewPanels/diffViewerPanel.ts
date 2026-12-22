@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { localizeWebview, webviewLocalizationRoot } from './webviewLocalization';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
@@ -111,7 +112,7 @@ export class DiffViewerPanel implements vscode.Disposable {
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: [webviewRoot, mediaRoot]
+        localResourceRoots: [webviewRoot, mediaRoot, webviewLocalizationRoot(context)]
       }
     );
 
@@ -232,7 +233,7 @@ export class DiffViewerPanel implements vscode.Disposable {
       );
 
       if (token.isCancellationRequested || result.metadata.cancelled) {
-        this.log('Comparação de relatórios cancelada pelo usuário.');
+        this.log(vscode.l10n.t('Report comparison canceled.'));
         await this.panel.webview.postMessage({
           command: 'diffCancelled'
         });
@@ -242,10 +243,10 @@ export class DiffViewerPanel implements vscode.Disposable {
       this.lastDiffResult = result;
 
       this.log(
-        `Diff concluído em ${result.metadata.diffTimeMs}ms: ` +
+        vscode.l10n.t('Diff finished in {0}ms: ', result.metadata.diffTimeMs) +
           `"${this.session.left.label}" vs "${this.session.right.label}" ` +
           `(+${result.summary.added} -${result.summary.removed} ~${result.summary.modified}, ` +
-          `${result.changes.length} mudança(s) semântica(s)).`
+          vscode.l10n.t('{0} semantic change(s)).', result.changes.length)
       );
 
       await this.panel.webview.postMessage({
@@ -269,8 +270,8 @@ export class DiffViewerPanel implements vscode.Disposable {
       const errMessage =
         error instanceof Error
           ? error.message
-          : 'Erro inesperado ao comparar relatórios.';
-      this.log(`ERRO no Report Diff: ${errMessage}`);
+          : vscode.l10n.t('An unexpected error occurred while comparing reports.');
+      this.log(vscode.l10n.t('Report Diff ERROR: {0}', errMessage));
       await this.panel.webview.postMessage({
         command: 'showError',
         message: errMessage
@@ -386,7 +387,7 @@ export class DiffViewerPanel implements vscode.Disposable {
   ): Promise<void> {
     if (!this.lastDiffResult) {
       void vscode.window.showWarningMessage(
-        'Nenhum resultado de comparação disponível para exportar.'
+        vscode.l10n.t('There is no comparison result to export.')
       );
       return;
     }
@@ -417,8 +418,8 @@ export class DiffViewerPanel implements vscode.Disposable {
 
     const saveUri = await vscode.window.showSaveDialog({
       defaultUri: vscode.Uri.file(path.join(baseDir, defaultFileName)),
-      saveLabel: 'Exportar Diff',
-      title: 'Exportar Comparação de Relatórios',
+      saveLabel: vscode.l10n.t('Export Diff'),
+      title: vscode.l10n.t('Export Report Comparison'),
       filters: filtersMap
     });
 
@@ -440,13 +441,13 @@ export class DiffViewerPanel implements vscode.Disposable {
     }
 
     await fs.promises.writeFile(saveUri.fsPath, outputContent, 'utf8');
-    this.log(`Diff exportado com sucesso para: ${saveUri.fsPath}`);
+    this.log(vscode.l10n.t('Diff exported to: {0}', saveUri.fsPath));
 
     const action = await vscode.window.showInformationMessage(
-      `Diff exportado com sucesso: ${path.basename(saveUri.fsPath)}`,
-      'Abrir Arquivo'
+      vscode.l10n.t('Diff exported successfully: {0}', path.basename(saveUri.fsPath)),
+      vscode.l10n.t('Open File')
     );
-    if (action === 'Abrir Arquivo') {
+    if (action === vscode.l10n.t('Open File')) {
       await vscode.env.openExternal(saveUri);
     }
   }
@@ -478,7 +479,7 @@ export class DiffViewerPanel implements vscode.Disposable {
       .replace(/\{\{styleUri\}\}/g, styleUri.toString())
       .replace(/\{\{scriptUri\}\}/g, scriptUri.toString());
 
-    return html;
+    return localizeWebview(html, webview, this.context);
   }
 
   private log(message: string): void {

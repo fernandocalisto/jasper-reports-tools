@@ -84,7 +84,7 @@ export class ServerClipboardController implements vscode.Disposable {
 
     if (targets.length === 0) {
       void vscode.window.showWarningMessage(
-        'Selecione pelo menos um recurso (.jrxml, .jasper ou pasta) no JasperServer Explorer para copiar.'
+        vscode.l10n.t('Select at least one resource (.jrxml, .jasper, or folder) in JasperServer Explorer to copy.')
       );
       return;
     }
@@ -116,7 +116,7 @@ export class ServerClipboardController implements vscode.Disposable {
     }
 
     vscode.window.setStatusBarMessage(
-      `$(copy) JasperServer: ${summary} copiado(s) (use Ctrl+V no Explorer para baixar)`,
+      vscode.l10n.t('$(copy) JasperServer: {0} copied (press Ctrl+V in Explorer to download)', summary),
       4500
     );
   }
@@ -131,7 +131,7 @@ export class ServerClipboardController implements vscode.Disposable {
     const targets = this.resolveTargetItems(item, selectedItems);
     if (targets.length === 0) {
       void vscode.window.showWarningMessage(
-        'Selecione um recurso no JasperServer Explorer para copiar o caminho.'
+        vscode.l10n.t('Select a resource in JasperServer Explorer to copy its path.')
       );
       return;
     }
@@ -150,7 +150,7 @@ export class ServerClipboardController implements vscode.Disposable {
     void vscode.window.showInformationMessage(
       paths.length === 1
         ? `Caminho copiado: ${paths[0]}`
-        : `${paths.length} caminhos do JasperServer copiados para a área de transferência.`
+        : vscode.l10n.t('Copied {0} JasperServer paths to the clipboard.', paths.length)
     );
   }
 
@@ -183,7 +183,7 @@ export class ServerClipboardController implements vscode.Disposable {
       await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: `JasperServer: Colando ${payload.items.length} recurso(s) em "${path.basename(destinationDir)}"...`,
+          title: vscode.l10n.t('JasperServer: Pasting {0} resource(s) into "{1}"...', payload.items.length, path.basename(destinationDir)),
           cancellable: false
         },
         async (progress) => {
@@ -202,7 +202,7 @@ export class ServerClipboardController implements vscode.Disposable {
 
             if (!profile) {
               throw new Error(
-                `Servidor JasperServer (ID: ${entry.item.serverId}) não encontrado.`
+                vscode.l10n.t('JasperServer profile (ID: {0}) was not found.', entry.item.serverId)
               );
             }
 
@@ -245,7 +245,7 @@ export class ServerClipboardController implements vscode.Disposable {
 
             if (this.outputChannel) {
               this.outputChannel.appendLine(
-                `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer Paste] "${entry.item.uri}" salvo em "${localFilePath}".`
+                vscode.l10n.t('[{0}] [JasperServer Paste] Saved "{1}" to "{2}".', new Date().toLocaleTimeString('pt-BR'), entry.item.uri, localFilePath)
               );
             }
           }
@@ -262,19 +262,19 @@ export class ServerClipboardController implements vscode.Disposable {
       if (downloadedFiles.length > 0) {
         void vscode.window.showInformationMessage(
           downloadedFiles.length === 1
-            ? `Recurso "${path.basename(downloadedFiles[0])}" colado com sucesso no workspace.`
-            : `${downloadedFiles.length} recursos colados com sucesso em "${destinationDir}".`
+            ? vscode.l10n.t('Resource "{0}" pasted into the workspace.', path.basename(downloadedFiles[0]))
+            : vscode.l10n.t('Pasted {0} resources into "{1}".', downloadedFiles.length, destinationDir)
         );
       }
     } catch (error) {
       const errMessage =
-        error instanceof Error ? error.message : 'Falha ao colar recursos do JasperServer.';
+        error instanceof Error ? error.message : vscode.l10n.t('Could not paste JasperServer resources.');
       if (this.outputChannel) {
         this.outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer Paste] ERRO: ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer Paste] ERROR: {1}', new Date().toLocaleTimeString('pt-BR'), errMessage)
         );
       }
-      void vscode.window.showErrorMessage(`Falha ao colar do JasperServer: ${errMessage}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('Could not paste from JasperServer: {0}', errMessage));
     }
   }
 

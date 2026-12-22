@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{uiLanguage}}">
 <head>
   <meta charset="UTF-8" />
   <meta
@@ -7,22 +7,23 @@
     content="default-src 'none'; style-src {{cspSource}} 'unsafe-inline'; script-src 'nonce-{{nonce}}';"
   />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Histórico de Execuções (JasperServer)</title>
+  <title>{{l10n:Execution History (JasperServer)}}</title>
   <link rel="stylesheet" href="{{styleUri}}" />
+  <meta name="jasper-l10n" content="{{l10nData}}">
 </head>
 <body>
   <main class="history-container">
     <header class="history-header">
       <div>
-        <h1 id="historyTitle">Histórico de Execuções</h1>
-        <p id="historySubtitle" class="history-subtitle">Carregando histórico do JasperServer...</p>
+        <h1 id="historyTitle">{{l10n:Execution History}}</h1>
+        <p id="historySubtitle" class="history-subtitle">{{l10n:Loading history from JasperServer...}}</p>
       </div>
       <div class="header-actions">
         <button type="button" id="refreshHistoryBtn" class="btn btn-secondary">
-          ↻ Atualizar
+          {{l10n:↻ Refresh}}
         </button>
         <button type="button" id="runJobNowBtn" class="btn btn-primary">
-          ▶ Executar Agora
+          {{l10n:▶ Run Now}}
         </button>
       </div>
     </header>
@@ -34,12 +35,12 @@
         <thead>
           <tr>
             <th>Status</th>
-            <th>Início</th>
-            <th>Fim (Duração)</th>
+            <th>{{l10n:Start}}</th>
+            <th>{{l10n:End (Duration)}}</th>
             <th>Output</th>
-            <th>Erro</th>
-            <th class="center-col">Parâmetros</th>
-            <th class="center-col">Ações</th>
+            <th>{{l10n:Error}}</th>
+            <th class="center-col">{{l10n:Parameters}}</th>
+            <th class="center-col">{{l10n:Actions}}</th>
           </tr>
         </thead>
         <tbody id="executionsTableBody"></tbody>
@@ -47,13 +48,13 @@
     </div>
 
     <footer class="pagination-bar">
-      <span id="paginationInfo">Exibindo 0 execuções</span>
+      <span id="paginationInfo">{{l10n:Showing 0 executions}}</span>
       <div class="pagination-buttons">
         <button type="button" id="prevPageBtn" class="btn btn-secondary btn-sm" disabled>
-          ← Anterior
+          {{l10n:← Previous}}
         </button>
         <button type="button" id="nextPageBtn" class="btn btn-secondary btn-sm" disabled>
-          Próxima →
+          {{l10n:Next →}}
         </button>
       </div>
     </footer>
@@ -63,16 +64,17 @@
   <div id="detailsModalBackdrop" class="modal-backdrop hidden">
     <div class="modal-dialog" role="dialog" aria-labelledby="detailsModalTitle">
       <header class="modal-header">
-        <h2 id="detailsModalTitle">Detalhes da Execução</h2>
+        <h2 id="detailsModalTitle">{{l10n:Execution Details}}</h2>
         <button type="button" id="closeDetailsModalBtn" class="icon-btn">✕</button>
       </header>
       <div id="detailsModalContent" class="modal-body"></div>
       <footer class="modal-footer">
-        <button type="button" id="closeDetailsFooterBtn" class="btn btn-secondary">Fechar</button>
+        <button type="button" id="closeDetailsFooterBtn" class="btn btn-secondary">{{l10n:Close}}</button>
       </footer>
     </div>
   </div>
 
+  <script nonce="{{nonce}}" src="{{l10nUri}}"></script>
   <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
 </body>
 </html>

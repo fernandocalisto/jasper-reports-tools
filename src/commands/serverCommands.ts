@@ -69,10 +69,10 @@ async function promptForServerProfile(
 
   if (profiles.length === 0 && !includeAddOption) {
     const action = await vscode.window.showInformationMessage(
-      'Nenhum servidor JasperServer cadastrado.',
-      'Adicionar Servidor'
+      vscode.l10n.t('No JasperServer has been configured.'),
+      vscode.l10n.t('Add Server')
     );
-    if (action === 'Adicionar Servidor') {
+    if (action === vscode.l10n.t('Add Server')) {
       await vscode.commands.executeCommand('jasper.addServer');
     }
     return undefined;
@@ -83,15 +83,15 @@ async function promptForServerProfile(
     return {
       label: `${isActive ? '$(check) ' : '$(server) '}${profile.name}`,
       description: formatServerSummary(profile),
-      detail: isActive ? 'Servidor Ativo' : undefined,
+      detail: isActive ? vscode.l10n.t('Active Server') : undefined,
       profile
     };
   });
 
   if (includeAddOption) {
     items.push({
-      label: '$(add) Adicionar Novo Servidor JasperServer...',
-      description: 'Cadastrar um novo perfil de servidor JasperServer',
+      label: vscode.l10n.t('$(add) Add New JasperServer...'),
+      description: vscode.l10n.t('Create a JasperServer profile'),
       alwaysShow: true,
       action: 'add'
     });
@@ -160,10 +160,10 @@ export async function executeServerConnectionTest(
   try {
     const info = await serverClient.testConnection(profile, password);
     const editionLabel = info.edition ? ` (${info.edition})` : '';
-    const message = `Comunicação estabelecida! JasperServer v${info.version}${editionLabel} — Usuário: ${info.user}`;
+    const message = vscode.l10n.t('Connected to JasperServer v{0}{1} — User: {2}', info.version, editionLabel, info.user);
 
     if (outputChannel) {
-      outputChannel.appendLine(`[JasperServer] Teste "${profile.name}": ${message}`);
+      outputChannel.appendLine(vscode.l10n.t('[JasperServer] Test "{0}": {1}', profile.name, message));
     }
 
     return {
@@ -174,10 +174,10 @@ export async function executeServerConnectionTest(
     };
   } catch (error) {
     const errMessage =
-      error instanceof Error ? error.message : 'Falha ao conectar ao JasperServer.';
+      error instanceof Error ? error.message : vscode.l10n.t('Could not connect to JasperServer.');
     if (outputChannel) {
       outputChannel.appendLine(
-        `[JasperServer] Erro ao testar servidor "${profile.name}": ${errMessage}`
+        vscode.l10n.t('[JasperServer] Could not test server "{0}": {1}', profile.name, errMessage)
       );
     }
     return {
@@ -232,7 +232,7 @@ async function resolveDeployDestination(
   if (!profile) {
     const picked = await promptForServerProfile(
       serverManager,
-      'Selecione o servidor JasperServer de destino',
+      vscode.l10n.t('Select the destination JasperServer'),
       true
     );
     if (!picked) {
@@ -246,8 +246,8 @@ async function resolveDeployDestination(
   }
 
   const folderInput = await vscode.window.showInputBox({
-    title: `Pasta de Destino no JasperServer (${profile.name})`,
-    prompt: 'Informe o URI da pasta no repositório do JasperServer',
+    title: vscode.l10n.t('Destination Folder on JasperServer ({0})', profile.name),
+    prompt: vscode.l10n.t('Enter the JasperServer repository folder URI'),
     value: '/reports',
     placeHolder: 'Ex: /reports/hospitalar'
   });
@@ -284,7 +284,7 @@ export function registerServerCommands(
   ): Promise<ServerTestResult> => {
     const tempProfile: JasperServerProfile = {
       id: payload.id || '',
-      name: payload.name || 'Teste JasperServer',
+      name: payload.name || vscode.l10n.t('JasperServer Test'),
       baseUrl: normalizeBaseUrl(payload.baseUrl),
       organization: payload.organization?.trim() || undefined,
       username: payload.username.trim(),
@@ -295,7 +295,7 @@ export function registerServerCommands(
     const result = await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: `Jasper: Testando comunicação com ${tempProfile.baseUrl}...`,
+        title: vscode.l10n.t('Jasper: Testing the connection to {0}...', tempProfile.baseUrl),
         cancellable: false
       },
       async () =>
@@ -311,7 +311,7 @@ export function registerServerCommands(
     if (result.success) {
       void vscode.window.showInformationMessage(result.message);
     } else {
-      void vscode.window.showErrorMessage(`Falha no JasperServer: ${result.message}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('JasperServer connection failed: {0}', result.message));
     }
 
     return result;
@@ -328,7 +328,7 @@ export function registerServerCommands(
       if (!profile) {
         const picked = await promptForServerProfile(
           serverManager,
-          'Selecione o servidor JasperServer que deseja editar'
+          vscode.l10n.t('Select the JasperServer to edit')
         );
         if (!picked || picked === 'add') {
           return;
@@ -353,7 +353,7 @@ export function registerServerCommands(
       if (!profile) {
         const picked = await promptForServerProfile(
           serverManager,
-          'Selecione o servidor JasperServer que deseja excluir'
+          vscode.l10n.t('Select the JasperServer to delete')
         );
         if (!picked || picked === 'add') {
           return;
@@ -362,15 +362,15 @@ export function registerServerCommands(
       }
 
       const confirmation = await vscode.window.showWarningMessage(
-        `Tem certeza que deseja excluir o servidor "${profile.name}"? A senha associada também será removida do SecretStorage.`,
+        vscode.l10n.t('Delete server "{0}"? Its password will also be removed from SecretStorage.', profile.name),
         { modal: true },
-        'Excluir'
+        vscode.l10n.t('Delete')
       );
 
-      if (confirmation === 'Excluir') {
+      if (confirmation === vscode.l10n.t('Delete')) {
         serverClient.clearSession(profile.id);
         await serverManager.deleteProfile(profile.id);
-        void vscode.window.showInformationMessage(`Servidor "${profile.name}" excluído.`);
+        void vscode.window.showInformationMessage(vscode.l10n.t('Server "{0}" deleted.', profile.name));
       }
     }
   );
@@ -383,7 +383,7 @@ export function registerServerCommands(
       if (!profile) {
         const picked = await promptForServerProfile(
           serverManager,
-          'Selecione o servidor JasperServer ativo',
+          vscode.l10n.t('Select the active JasperServer'),
           true
         );
         if (!picked) {
@@ -398,7 +398,7 @@ export function registerServerCommands(
 
       await serverManager.setActiveProfile(profile.id);
       void vscode.window.showInformationMessage(
-        `Servidor JasperServer ativo definido para: ${profile.name}`
+        vscode.l10n.t('Active JasperServer set to: {0}', profile.name)
       );
     }
   );
@@ -416,7 +416,7 @@ export function registerServerCommands(
       await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: `JasperServer: Recarregando "${targetLabel}" do servidor...`,
+          title: vscode.l10n.t('JasperServer: Reloading "{0}" from the server...', targetLabel),
           cancellable: false
         },
         async () => {
@@ -425,7 +425,7 @@ export function registerServerCommands(
       );
 
       void vscode.window.showInformationMessage(
-        `Repositório "${targetLabel}" sincronizado com o servidor.`
+        vscode.l10n.t('Repository "{0}" synchronized with the server.', targetLabel)
       );
     }
   );
@@ -449,7 +449,7 @@ export function registerServerCommands(
         if (!profile) {
           const picked = await promptForServerProfile(
             serverManager,
-            'Selecione o servidor JasperServer para baixar o relatório',
+            vscode.l10n.t('Select the JasperServer to download the report from'),
             true
           );
           if (!picked) {
@@ -465,8 +465,8 @@ export function registerServerCommands(
 
       if (!resourceUri) {
         const inputUri = await vscode.window.showInputBox({
-          title: `Baixar Relatório (${profile.name})`,
-          prompt: 'Informe o URI completo do relatório no JasperServer',
+          title: vscode.l10n.t('Download Report ({0})', profile.name),
+          prompt: vscode.l10n.t('Enter the full report URI on JasperServer'),
           placeHolder: 'Ex: /reports/hospitalar/Atendimento.jrxml'
         });
         if (!inputUri || !inputUri.trim()) {
@@ -489,7 +489,7 @@ export function registerServerCommands(
         const xmlContent = await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Baixando "${targetName}" de ${targetProfile.name}...`,
+            title: vscode.l10n.t('JasperServer: Downloading "{0}" from {1}...', targetName, targetProfile.name),
             cancellable: false
           },
           async () => {
@@ -511,7 +511,7 @@ export function registerServerCommands(
         });
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Relatório "${targetUri}" baixado para: ${localFilePath}`
+          vscode.l10n.t('[{0}] [JasperServer] Report "{1}" downloaded to: {2}', new Date().toLocaleTimeString('pt-BR'), targetUri, localFilePath)
         );
 
         const document = await vscode.workspace.openTextDocument(
@@ -520,16 +520,16 @@ export function registerServerCommands(
         await vscode.window.showTextDocument(document, { preview: false });
 
         void vscode.window.showInformationMessage(
-          `Relatório "${path.basename(localFilePath)}" baixado de "${targetProfile.name}".`
+          vscode.l10n.t('Report "{0}" downloaded from "{1}".', path.basename(localFilePath), targetProfile.name)
         );
       } catch (error) {
         const errMessage =
-          error instanceof Error ? error.message : 'Falha ao baixar o relatório do JasperServer.';
+          error instanceof Error ? error.message : vscode.l10n.t('Could not download the report from JasperServer.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] ERRO ao baixar "${targetUri}": ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer] ERROR downloading "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), targetUri, errMessage)
         );
         void vscode.window.showErrorMessage(
-          `Falha ao baixar "${targetName}": ${errMessage}`
+          vscode.l10n.t('Could not download "{0}": {1}', targetName, errMessage)
         );
       }
     }
@@ -543,14 +543,14 @@ export function registerServerCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum relatório aberto no editor. Abra um arquivo .jrxml para compilar e fazer deploy.'
+          vscode.l10n.t('No report is open. Open a .jrxml file to compile and deploy it.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jrxml') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jrxml.`
+          vscode.l10n.t('File "{0}" does not have a .jrxml extension.', path.basename(filePath))
         );
         return;
       }
@@ -571,7 +571,7 @@ export function registerServerCommands(
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Compilando e enviando "${jasperFileName}" para ${destination.profile.name}...`,
+            title: vscode.l10n.t('JasperServer: Compiling and uploading "{0}" to {1}...', jasperFileName, destination.profile.name),
             cancellable: false
           },
           async () => {
@@ -582,7 +582,7 @@ export function registerServerCommands(
 
             if (!fs.existsSync(compiledJasperPath)) {
               throw new Error(
-                `Arquivo compilado .jasper não encontrado em "${compiledJasperPath}".`
+                vscode.l10n.t('Compiled .jasper file not found at "{0}".', compiledJasperPath)
               );
             }
 
@@ -601,28 +601,28 @@ export function registerServerCommands(
         );
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Deploy de "${jasperFileName}" concluído em "${destination.profile.name}:${destination.folderUri}".`
+          vscode.l10n.t('[{0}] [JasperServer] Deployed "{1}" to "{2}:{3}".', new Date().toLocaleTimeString('pt-BR'), jasperFileName, destination.profile.name, destination.folderUri)
         );
 
         serverTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Deploy de "${jasperFileName}" concluído com sucesso em "${destination.profile.name}" (${destination.folderUri})!`
+          vscode.l10n.t('Deployed "{0}" to "{1}" ({2}).', jasperFileName, destination.profile.name, destination.folderUri)
         );
       } catch (error) {
         const errMessage =
-          error instanceof Error ? error.message : 'Falha durante o deploy do .jasper.';
+          error instanceof Error ? error.message : vscode.l10n.t('Could not deploy the .jasper file.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] ERRO no deploy de "${jasperFileName}": ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer] ERROR deploying "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), jasperFileName, errMessage)
         );
         if (error instanceof RunnerCliError && error.stackTraceSnippet) {
           outputChannel.appendLine(error.stackTraceSnippet);
         }
 
         const action = await vscode.window.showErrorMessage(
-          `Falha no deploy de "${jasperFileName}": ${errMessage}`,
-          'Ver Log'
+          vscode.l10n.t('Could not deploy "{0}": {1}', jasperFileName, errMessage),
+          vscode.l10n.t('View Log')
         );
-        if (action === 'Ver Log') {
+        if (action === vscode.l10n.t('View Log')) {
           outputChannel.show(true);
         }
       }
@@ -637,14 +637,14 @@ export function registerServerCommands(
 
       if (!filePath) {
         void vscode.window.showWarningMessage(
-          'Nenhum relatório aberto no editor. Abra um arquivo .jrxml para atualizar no JasperServer.'
+          vscode.l10n.t('No report is open. Open a .jrxml file to update it on JasperServer.')
         );
         return;
       }
 
       if (path.extname(filePath).toLowerCase() !== '.jrxml') {
         void vscode.window.showWarningMessage(
-          `O arquivo "${path.basename(filePath)}" não possui extensão .jrxml.`
+          vscode.l10n.t('File "{0}" does not have a .jrxml extension.', path.basename(filePath))
         );
         return;
       }
@@ -673,7 +673,7 @@ export function registerServerCommands(
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Atualizando "${targetFileName}" em ${destination.profile.name}...`,
+            title: vscode.l10n.t('JasperServer: Updating "{0}" on {1}...', targetFileName, destination.profile.name),
             cancellable: false
           },
           async () => {
@@ -690,23 +690,23 @@ export function registerServerCommands(
         );
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Arquivo "${targetFileName}" atualizado em "${destination.profile.name}:${destination.folderUri}".`
+          vscode.l10n.t('[{0}] [JasperServer] Updated file "{1}" on "{2}:{3}".', new Date().toLocaleTimeString('pt-BR'), targetFileName, destination.profile.name, destination.folderUri)
         );
 
         serverTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Relatório "${targetFileName}" atualizado com sucesso em "${destination.profile.name}" (${destination.folderUri})!`
+          vscode.l10n.t('Updated report "{0}" on "{1}" ({2}).', targetFileName, destination.profile.name, destination.folderUri)
         );
       } catch (error) {
         const errMessage =
           error instanceof Error
             ? error.message
-            : 'Falha ao atualizar o .jrxml no JasperServer.';
+            : vscode.l10n.t('Could not update the .jrxml file on JasperServer.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] ERRO ao atualizar "${targetFileName}": ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer] ERROR updating "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), targetFileName, errMessage)
         );
         void vscode.window.showErrorMessage(
-          `Falha ao atualizar "${targetFileName}": ${errMessage}`
+          vscode.l10n.t('Could not update "{0}": {1}', targetFileName, errMessage)
         );
       }
     }
@@ -738,7 +738,7 @@ export function registerServerCommands(
         if (!profile) {
           const picked = await promptForServerProfile(
             serverManager,
-            'Selecione o servidor JasperServer de destino',
+            vscode.l10n.t('Select the destination JasperServer'),
             true
           );
           if (!picked) {
@@ -756,7 +756,7 @@ export function registerServerCommands(
       const jrxmlFiles = await vscode.workspace.findFiles('**/*.jrxml');
       if (jrxmlFiles.length === 0) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo .jrxml encontrado no workspace.'
+          vscode.l10n.t('No .jrxml files found in the workspace.')
         );
         return;
       }
@@ -768,7 +768,7 @@ export function registerServerCommands(
       }));
 
       const selectedFile = await vscode.window.showQuickPick(fileItems, {
-        placeHolder: 'Selecione o arquivo .jrxml do workspace para enviar como novo recurso',
+        placeHolder: vscode.l10n.t('Select a .jrxml file from the workspace to upload as a new resource'),
         matchOnDescription: true
       });
 
@@ -779,15 +779,15 @@ export function registerServerCommands(
       // Confirm file name (allow override)
       const defaultFileName = path.basename(selectedFile.uri.fsPath);
       const targetFileName = await vscode.window.showInputBox({
-        title: `Nome do recurso no JasperServer (${profile.name}:${folderUri})`,
-        prompt: 'Nome do arquivo .jrxml a ser criado no servidor',
+        title: vscode.l10n.t('JasperServer Resource Name ({0}:{1})', profile.name, folderUri),
+        prompt: vscode.l10n.t('Name of the .jrxml file to create on the server'),
         value: defaultFileName,
         validateInput: (value) => {
           if (!value || !value.trim()) {
-            return 'Informe um nome válido';
+            return vscode.l10n.t('Enter a valid name');
           }
           if (!value.toLowerCase().endsWith('.jrxml')) {
-            return 'O nome deve terminar com .jrxml';
+            return vscode.l10n.t('The name must end in .jrxml');
           }
           return undefined;
         }
@@ -802,8 +802,8 @@ export function registerServerCommands(
       try {
         jrxmlContent = fs.readFileSync(selectedFile.uri.fsPath, 'utf8');
       } catch (error) {
-        const errMessage = error instanceof Error ? error.message : 'Falha ao ler o arquivo local.';
-        void vscode.window.showErrorMessage(`Falha ao ler \"${defaultFileName}\": ${errMessage}`);
+        const errMessage = error instanceof Error ? error.message : vscode.l10n.t('Could not read the local file.');
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not read "{0}": {1}', defaultFileName, errMessage));
         return;
       }
 
@@ -811,7 +811,7 @@ export function registerServerCommands(
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Enviando novo recurso \"${targetFileName}\" para ${profile.name}...`,
+            title: vscode.l10n.t('JasperServer: Uploading new resource "{0}" to {1}...', targetFileName, profile.name),
             cancellable: false
           },
           async () => {
@@ -828,23 +828,23 @@ export function registerServerCommands(
         );
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Novo recurso \"${targetFileName}\" criado em \"${profile.name}:${folderUri}\".`
+          vscode.l10n.t('[{0}] [JasperServer] Created resource "{1}" on "{2}:{3}".', new Date().toLocaleTimeString('pt-BR'), targetFileName, profile.name, folderUri)
         );
 
         serverTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Novo recurso \"${targetFileName}\" criado com sucesso em \"${profile.name}\" (${folderUri})!`
+          vscode.l10n.t('Created resource "{0}" on "{1}" ({2}).', targetFileName, profile.name, folderUri)
         );
       } catch (error) {
         const errMessage =
           error instanceof Error
             ? error.message
-            : 'Falha ao criar novo recurso no JasperServer.';
+            : vscode.l10n.t('Could not create the new resource on JasperServer.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] ERRO ao criar \"${targetFileName}\": ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer] ERROR creating "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), targetFileName, errMessage)
         );
         void vscode.window.showErrorMessage(
-          `Falha ao criar \"${targetFileName}\": ${errMessage}`
+          vscode.l10n.t('Could not create "{0}": {1}', targetFileName, errMessage)
         );
       }
     }
@@ -855,19 +855,19 @@ export function registerServerCommands(
     async (item?: ServerTreeItem) => {
       if (!item || item.kind !== 'resource' || !item.resource) {
         void vscode.window.showWarningMessage(
-          'Selecione um recurso na árvore do JasperServer Explorer para excluir.'
+          vscode.l10n.t('Select a resource in JasperServer Explorer to delete.')
         );
         return;
       }
 
       const { profile, resource } = item;
       const confirmation = await vscode.window.showWarningMessage(
-        `Tem certeza que deseja excluir "${resource.name}" (${resource.uri}) do servidor "${profile.name}"? Esta operação não pode ser desfeita.`,
+        vscode.l10n.t('Delete "{0}" ({1}) from "{2}"? This action cannot be undone.', resource.name, resource.uri, profile.name),
         { modal: true },
-        'Excluir no Servidor'
+        vscode.l10n.t('Delete on Server')
       );
 
-      if (confirmation !== 'Excluir no Servidor') {
+      if (confirmation !== vscode.l10n.t('Delete on Server')) {
         return;
       }
 
@@ -875,7 +875,7 @@ export function registerServerCommands(
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Excluindo "${resource.name}" de ${profile.name}...`,
+            title: vscode.l10n.t('JasperServer: Deleting "{0}" from {1}...', resource.name, profile.name),
             cancellable: false
           },
           async () => {
@@ -885,21 +885,21 @@ export function registerServerCommands(
         );
 
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Recurso "${resource.uri}" excluído de "${profile.name}".`
+          vscode.l10n.t('[{0}] [JasperServer] Deleted resource "{1}" from "{2}".', new Date().toLocaleTimeString('pt-BR'), resource.uri, profile.name)
         );
 
         serverTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Recurso "${resource.name}" excluído do servidor "${profile.name}".`
+          vscode.l10n.t('Deleted resource "{0}" from server "{1}".', resource.name, profile.name)
         );
       } catch (error) {
         const errMessage =
-          error instanceof Error ? error.message : 'Falha ao excluir recurso no JasperServer.';
+          error instanceof Error ? error.message : vscode.l10n.t('Could not delete the resource on JasperServer.');
         outputChannel.appendLine(
-          `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] ERRO ao excluir "${resource.uri}": ${errMessage}`
+          vscode.l10n.t('[{0}] [JasperServer] ERROR deleting "{1}": {2}', new Date().toLocaleTimeString('pt-BR'), resource.uri, errMessage)
         );
         void vscode.window.showErrorMessage(
-          `Falha ao excluir "${resource.name}": ${errMessage}`
+          vscode.l10n.t('Could not delete "{0}": {1}', resource.name, errMessage)
         );
       }
     }
@@ -956,8 +956,8 @@ export function registerServerCommands(
       const enabled = serverTreeProvider.toggleSelectionMode();
       vscode.window.setStatusBarMessage(
         enabled
-          ? '$(check-all) JasperServer: Modo de seleção múltipla ativado (marque os checkboxes).'
-          : '$(close) JasperServer: Modo de seleção múltipla desativado.',
+          ? vscode.l10n.t('$(check-all) JasperServer: Multiple selection enabled (use the checkboxes).')
+          : vscode.l10n.t('$(close) JasperServer: Multiple selection disabled.'),
         3500
       );
     }
@@ -979,7 +979,7 @@ export function registerServerCommands(
 
       if (selectedItems.length === 0) {
         void vscode.window.showWarningMessage(
-          'Nenhum arquivo selecionado para download no JasperServer Explorer.'
+          vscode.l10n.t('No files selected for download in JasperServer Explorer.')
         );
         return;
       }
@@ -991,7 +991,7 @@ export function registerServerCommands(
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Baixando ${selectedItems.length} recurso(s) selecionado(s)...`,
+            title: vscode.l10n.t('JasperServer: Downloading {0} selected resource(s)...', selectedItems.length),
             cancellable: false
           },
           async (progress) => {
@@ -1041,7 +1041,7 @@ export function registerServerCommands(
               }
 
               outputChannel.appendLine(
-                `[${new Date().toLocaleTimeString('pt-BR')}] [JasperServer] Recurso "${targetResource.uri}" baixado para: ${localFilePath}`
+                vscode.l10n.t('[{0}] [JasperServer] Resource "{1}" downloaded to: {2}', new Date().toLocaleTimeString('pt-BR'), targetResource.uri, localFilePath)
               );
             }
           }
@@ -1055,14 +1055,14 @@ export function registerServerCommands(
         }
 
         void vscode.window.showInformationMessage(
-          `${downloadedPaths.length} recurso(s) baixado(s) do JasperServer com sucesso.`
+          vscode.l10n.t('Downloaded {0} resource(s) from JasperServer.', downloadedPaths.length)
         );
       } catch (error) {
         const errMessage =
           error instanceof Error
             ? error.message
-            : 'Falha ao baixar recursos selecionados.';
-        void vscode.window.showErrorMessage(`Falha no download em lote: ${errMessage}`);
+            : vscode.l10n.t('Could not download the selected resources.');
+        void vscode.window.showErrorMessage(vscode.l10n.t('Batch download failed: {0}', errMessage));
       }
     }
   );
@@ -1073,7 +1073,7 @@ export function registerServerCommands(
       const segments = serverTreeProvider.getBreadcrumbs(item);
       if (segments.length === 0) {
         void vscode.window.showInformationMessage(
-          'Selecione um item no JasperServer Explorer para navegar pelos breadcrumbs.'
+          vscode.l10n.t('Select an item in JasperServer Explorer to navigate its breadcrumbs.')
         );
         return;
       }
@@ -1099,7 +1099,7 @@ export function registerServerCommands(
 
       const chosen = await vscode.window.showQuickPick(pickItems, {
         title: `Breadcrumbs: ${serverTreeProvider.getBreadcrumbText(item)}`,
-        placeHolder: 'Clique em um nível para navegar diretamente na árvore'
+        placeHolder: vscode.l10n.t('Click a level to navigate directly to it in the tree')
       });
 
       if (!chosen || !serverTreeView) {
@@ -1167,7 +1167,7 @@ export function registerServerCommands(
     }
     const picked = await promptForServerProfile(
       serverManager,
-      'Selecione o servidor JasperServer para gerenciar agendamentos',
+      vscode.l10n.t('Select the JasperServer whose schedules you want to manage'),
       true
     );
     if (!picked) {
@@ -1182,7 +1182,7 @@ export function registerServerCommands(
 
   const resolveTargetScheduleJob = async (
     item?: SchedulerTreeItem,
-    placeHolder = 'Selecione o agendamento (Report Job)'
+    placeHolder = vscode.l10n.t('Select the schedule (report job)')
   ): Promise<{ profile: JasperServerProfile; job: ReportJob } | undefined> => {
     const selectedFromTree =
       item ?? effectiveSchedulerTreeProvider.getTreeView()?.selection[0];
@@ -1198,7 +1198,7 @@ export function registerServerCommands(
     const jobs = await effectiveSchedulerService.listJobs({ limit: 50, offset: 0 }, profile);
     if (jobs.length === 0) {
       void vscode.window.showInformationMessage(
-        `Nenhum agendamento encontrado em "${profile.name}".`
+        vscode.l10n.t('No schedules found on "{0}".', profile.name)
       );
       return undefined;
     }
@@ -1237,7 +1237,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       effectiveSchedulerTreeProvider.refresh(item, true);
       vscode.window.setStatusBarMessage(
-        '$(sync) JasperServer: Lista de agendamentos atualizada.',
+        vscode.l10n.t('$(sync) JasperServer: Schedule list refreshed.'),
         3000
       );
     }
@@ -1269,7 +1269,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const resolved = await resolveTargetScheduleJob(
         item,
-        'Selecione o agendamento que deseja editar'
+        vscode.l10n.t('Select the schedule to edit')
       );
       if (!resolved) {
         return;
@@ -1316,7 +1316,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const resolved = await resolveTargetScheduleJob(
         item,
-        'Selecione o agendamento para executar imediatamente'
+        vscode.l10n.t('Select the schedule to run now')
       );
       if (!resolved) {
         return;
@@ -1327,7 +1327,7 @@ export function registerServerCommands(
         const execution = await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Executando agendamento "${job.name}"...`,
+            title: vscode.l10n.t('JasperServer: Running schedule "{0}"...', job.name),
             cancellable: false
           },
           async () => effectiveSchedulerService.runJobNow(job.id, undefined, profile)
@@ -1335,10 +1335,10 @@ export function registerServerCommands(
 
         effectiveSchedulerTreeProvider.refresh();
         const action = await vscode.window.showInformationMessage(
-          `Execução iniciada para "${job.name}" (ID: ${execution.id}).`,
-          'Ver Execuções'
+          vscode.l10n.t('Started execution for "{0}" (ID: {1}).', job.name, execution.id),
+          vscode.l10n.t('View Executions')
         );
-        if (action === 'Ver Execuções') {
+        if (action === vscode.l10n.t('View Executions')) {
           SchedulerHistoryPanel.createOrShow(
             context,
             effectiveSchedulerService,
@@ -1352,7 +1352,7 @@ export function registerServerCommands(
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
         void vscode.window.showErrorMessage(
-          `Falha ao executar "${job.name}": ${errMsg}`
+          vscode.l10n.t('Could not run "{0}": {1}', job.name, errMsg)
         );
       }
     }
@@ -1369,7 +1369,7 @@ export function registerServerCommands(
 
       const resolved = await resolveTargetScheduleJob(
         target,
-        'Selecione o agendamento que deseja excluir'
+        vscode.l10n.t('Select the schedule to delete')
       );
       if (!resolved) {
         return;
@@ -1377,12 +1377,12 @@ export function registerServerCommands(
 
       const { profile, job } = resolved;
       const confirm = await vscode.window.showWarningMessage(
-        `Tem certeza que deseja excluir o agendamento "${job.name}" e todos os seus triggers associados em "${profile.name}"?`,
+        vscode.l10n.t('Delete schedule "{0}" and all its triggers on "{1}"?', job.name, profile.name),
         { modal: true },
-        'Deletar Agendamento'
+        vscode.l10n.t('Delete Schedule')
       );
 
-      if (confirm !== 'Deletar Agendamento') {
+      if (confirm !== vscode.l10n.t('Delete Schedule')) {
         return;
       }
 
@@ -1390,12 +1390,12 @@ export function registerServerCommands(
         await effectiveSchedulerService.deleteJob(job.id, profile);
         effectiveSchedulerTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Agendamento "${job.name}" removido de "${profile.name}".`
+          vscode.l10n.t('Removed schedule "{0}" from "{1}".', job.name, profile.name)
         );
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
         void vscode.window.showErrorMessage(
-          `Falha ao excluir agendamento "${job.name}": ${errMsg}`
+          vscode.l10n.t('Could not delete schedule "{0}": {1}', job.name, errMsg)
         );
       }
     }
@@ -1406,7 +1406,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const resolved = await resolveTargetScheduleJob(
         item,
-        'Selecione o agendamento para pausar seus triggers'
+        vscode.l10n.t('Select the schedule whose triggers you want to pause')
       );
       if (!resolved) {
         return;
@@ -1427,11 +1427,11 @@ export function registerServerCommands(
 
         effectiveSchedulerTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Todos os triggers de "${job.name}" foram pausados.`
+          vscode.l10n.t('Paused all triggers for "{0}".', job.name)
         );
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Erro ao pausar triggers: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not pause triggers: {0}', errMsg));
       }
     }
   );
@@ -1441,7 +1441,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const target = item ?? effectiveSchedulerTreeProvider.getTreeView()?.selection[0];
       if (!target?.trigger) {
-        void vscode.window.showWarningMessage('Selecione um Trigger na árvore para pausar.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Select a trigger in the tree to pause.'));
         return;
       }
 
@@ -1449,11 +1449,11 @@ export function registerServerCommands(
         await effectiveSchedulerService.pauseTrigger(target.trigger.id, target.profile);
         effectiveSchedulerTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Trigger "${formatTriggerLabel(target.trigger)}" pausado.`
+          vscode.l10n.t('Trigger "{0}" paused.', formatTriggerLabel(target.trigger))
         );
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Falha ao pausar trigger: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not pause the trigger: {0}', errMsg));
       }
     }
   );
@@ -1463,7 +1463,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const target = item ?? effectiveSchedulerTreeProvider.getTreeView()?.selection[0];
       if (!target?.trigger) {
-        void vscode.window.showWarningMessage('Selecione um Trigger pausado para retomar.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Select a paused trigger to resume.'));
         return;
       }
 
@@ -1475,7 +1475,7 @@ export function registerServerCommands(
         );
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Falha ao retomar trigger: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not resume the trigger: {0}', errMsg));
       }
     }
   );
@@ -1485,13 +1485,13 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const target = item ?? effectiveSchedulerTreeProvider.getTreeView()?.selection[0];
       if (!target?.trigger) {
-        void vscode.window.showWarningMessage('Selecione um Trigger na árvore para excluir.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Select a trigger in the tree to delete.'));
         return;
       }
 
       const label = formatTriggerLabel(target.trigger);
       const confirm = await vscode.window.showWarningMessage(
-        `Deseja remover o trigger "${label}"?`,
+        vscode.l10n.t('Delete trigger "{0}"?', label),
         { modal: true },
         'Deletar Trigger'
       );
@@ -1506,7 +1506,7 @@ export function registerServerCommands(
         void vscode.window.showInformationMessage(`Trigger "${label}" removido.`);
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Falha ao excluir trigger: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not delete the trigger: {0}', errMsg));
       }
     }
   );
@@ -1516,7 +1516,7 @@ export function registerServerCommands(
     async (item?: SchedulerTreeItem) => {
       const resolved = await resolveTargetScheduleJob(
         item,
-        'Selecione o agendamento para visualizar o histórico de execuções'
+        vscode.l10n.t('Select a schedule to view its execution history')
       );
       if (!resolved) {
         return;
@@ -1560,7 +1560,7 @@ export function registerServerCommands(
         : undefined;
 
       const saveUri = await vscode.window.showSaveDialog({
-        title: `Salvar Output da Execução #${executionId}`,
+        title: vscode.l10n.t('Save Output of Execution #{0}', executionId),
         defaultUri,
         filters: {
           [ext.toUpperCase()]: [ext],
@@ -1576,7 +1576,7 @@ export function registerServerCommands(
         const bytes = await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: `JasperServer: Baixando output da execução #${executionId}...`,
+            title: vscode.l10n.t('JasperServer: Downloading output of execution #{0}...', executionId),
             cancellable: false
           },
           async () =>
@@ -1585,15 +1585,15 @@ export function registerServerCommands(
 
         fs.writeFileSync(saveUri.fsPath, Buffer.from(bytes));
         const action = await vscode.window.showInformationMessage(
-          `Output salvo em "${path.basename(saveUri.fsPath)}".`,
-          'Abrir Arquivo'
+          vscode.l10n.t('Output saved to "{0}".', path.basename(saveUri.fsPath)),
+          vscode.l10n.t('Open File')
         );
-        if (action === 'Abrir Arquivo') {
+        if (action === vscode.l10n.t('Open File')) {
           await vscode.env.openExternal(saveUri);
         }
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Falha ao baixar output: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not download output: {0}', errMsg));
       }
     }
   );
@@ -1605,7 +1605,7 @@ export function registerServerCommands(
       const executionId = target?.execution?.id;
       if (!executionId) {
         void vscode.window.showWarningMessage(
-          'Selecione uma execução em andamento para cancelar.'
+          vscode.l10n.t('Select a running execution to cancel.')
         );
         return;
       }
@@ -1615,11 +1615,11 @@ export function registerServerCommands(
         await effectiveSchedulerService.cancelExecution(executionId, profile);
         effectiveSchedulerTreeProvider.refresh();
         void vscode.window.showInformationMessage(
-          `Execução #${executionId} cancelada com sucesso.`
+          vscode.l10n.t('Execution #{0} canceled.', executionId)
         );
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Erro ao cancelar execução: ${errMsg}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not cancel execution: {0}', errMsg));
       }
     }
   );

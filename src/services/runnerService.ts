@@ -1,3 +1,4 @@
+import { localize } from './localize';
 import type * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -223,8 +224,8 @@ export class RunnerService {
     const jarPath = this.getJarPath();
     if (!fs.existsSync(jarPath)) {
       const msg =
-        `Motor Java não encontrado em "${jarPath}". ` +
-        'Compile o subprojeto Java executando "mvn clean package" dentro da pasta java-engine/.';
+        localize('Java engine not found at "{0}". ', jarPath) +
+        localize('Build the Java subproject by running "mvn clean package" in the java-engine/ directory.');
       const vscodeApi = getVscodeApi();
       if (notifyUser && vscodeApi) {
         void vscodeApi.window.showErrorMessage(msg);
@@ -257,7 +258,7 @@ export class RunnerService {
       }
       if (checkResult.available && (checkResult.majorVersion ?? 0) < 11) {
         const msg =
-          `Versão do Java incompatível (${checkResult.version || 'desconhecida'}). ` +
+          localize('Unsupported Java version ({0}). ', checkResult.version || 'desconhecida') +
           'O JasperReports Developer Tools requer JRE/JDK 11 ou superior.';
         if (notifyUser) {
           this.promptJavaDocumentation(msg);
@@ -273,8 +274,8 @@ export class RunnerService {
     }
 
     const notFoundMsg =
-      'JRE/JDK 11+ não foi encontrado no PATH do sistema operacional. ' +
-      'Instale o Java 11 ou superior e verifique a variável JAVA_HOME / PATH.';
+      localize('JRE/JDK 11+ was not found on the system PATH. ') +
+      localize('Install Java 11 or later and check JAVA_HOME and PATH.');
     if (notifyUser) {
       this.promptJavaDocumentation(notFoundMsg);
     }
@@ -292,9 +293,9 @@ export class RunnerService {
       return;
     }
     void vscodeApi.window
-      .showErrorMessage(message, 'Baixar Java 11+ (Documentação)')
+      .showErrorMessage(message, localize('Download Java 11+ (Documentation)'))
       .then((selection) => {
-        if (selection === 'Baixar Java 11+ (Documentação)') {
+        if (selection === localize('Download Java 11+ (Documentation)')) {
           void vscodeApi.env.openExternal(vscodeApi.Uri.parse(JAVA_DOWNLOAD_URL));
         }
       });
@@ -339,13 +340,13 @@ export class RunnerService {
       if (!profile.customDriverPath || !fs.existsSync(profile.customDriverPath)) {
         throw new RunnerCliError(
           'DRIVER_ERROR',
-          `Arquivo JAR do driver personalizado não encontrado: ${profile.customDriverPath || '(vazio)'}`
+          localize('Custom driver JAR not found: {0}', profile.customDriverPath || localize('(empty)'))
         );
       }
       if (!profile.customDriverClass || profile.customDriverClass.trim().length === 0) {
         throw new RunnerCliError(
           'DRIVER_ERROR',
-          'A classe do driver JDBC personalizado não foi informada.'
+          localize('The custom JDBC driver class was not specified.')
         );
       }
     }
@@ -407,7 +408,7 @@ export class RunnerService {
     if (!input) {
       throw new RunnerCliError(
         'INVALID_ARGUMENT',
-        'O caminho do relatório (jrxmlPath) é obrigatório para fillAndExport.'
+        localize('The report path (jrxmlPath) is required for fillAndExport.')
       );
     }
 
@@ -459,7 +460,7 @@ export class RunnerService {
     if (!options.reportPath) {
       throw new RunnerCliError(
         'INVALID_ARGUMENT',
-        'O caminho do relatório (reportPath) é obrigatório para inspectQuery.'
+        localize('The report path (reportPath) is required for inspectQuery.')
       );
     }
 
@@ -552,7 +553,7 @@ export class RunnerService {
       if (!javaEnv.available) {
         throw new RunnerCliError(
           'JAVA_NOT_FOUND',
-          javaEnv.message || 'JRE/JDK 11+ não encontrado no sistema.'
+          javaEnv.message || localize('JRE/JDK 11+ was not found on this system.')
         );
       }
     }
@@ -595,7 +596,7 @@ export class RunnerService {
               reject(
                 new RunnerCliError(
                   parsedPayload.errorType || 'UNKNOWN_ERROR',
-                  parsedPayload.message || 'Erro durante a execução do motor Jasper.',
+                  parsedPayload.message || localize('An error occurred while running the Jasper engine.'),
                   parsedPayload.stackTraceSnippet
                 )
               );
@@ -609,9 +610,9 @@ export class RunnerService {
               reject(
                 new RunnerCliError(
                   'TIMEOUT_ERROR',
-                  `A execução do relatório excedeu o tempo limite de ${Math.round(
+                  localize('Report execution exceeded the {0}-second timeout.', Math.round(
                     this.timeoutMs / 1000
-                  )} segundos.`,
+                  )),
                   stderr?.trim() || undefined
                 )
               );
@@ -620,12 +621,12 @@ export class RunnerService {
 
             if (anyErr.code === 'ENOENT') {
               this.promptJavaDocumentation(
-                'Comando "java" não encontrado no PATH. Instale o JRE/JDK 11 ou superior.'
+                localize('The "java" command was not found on PATH. Install JRE/JDK 11 or later.')
               );
               reject(
                 new RunnerCliError(
                   'JAVA_NOT_FOUND',
-                  'Comando "java" não encontrado no sistema operacional. Instale o JRE/JDK 11+.'
+                  localize('The "java" command was not found. Install JRE/JDK 11 or later.')
                 )
               );
               return;
@@ -635,7 +636,7 @@ export class RunnerService {
             reject(
               new RunnerCliError(
                 'PROCESS_ERROR',
-                fallbackMsg || 'Falha ao executar o processo Java do JasperReports.',
+                fallbackMsg || localize('Could not run the JasperReports Java process.'),
                 stderr?.trim() || undefined
               )
             );
@@ -645,7 +646,7 @@ export class RunnerService {
           reject(
             new RunnerCliError(
               'INVALID_OUTPUT',
-              'O motor Java finalizou sem retornar um payload JSON válido.',
+              localize('The Java engine exited without returning valid JSON.'),
               (stdout || stderr || '').trim() || undefined
             )
           );

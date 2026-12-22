@@ -3,6 +3,7 @@
 src/**
 java-engine/**
 docs/**
+test/**
 node_modules/**
 .gitignore
 tsconfig.json

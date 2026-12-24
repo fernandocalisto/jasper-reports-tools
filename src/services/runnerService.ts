@@ -258,8 +258,8 @@ export class RunnerService {
       }
       if (checkResult.available && (checkResult.majorVersion ?? 0) < 11) {
         const msg =
-          localize('Unsupported Java version ({0}). ', checkResult.version || 'desconhecida') +
-          'O JasperReports Developer Tools requer JRE/JDK 11 ou superior.';
+          localize('Unsupported Java version ({0}). ', checkResult.version || localize('unknown')) +
+          localize('JasperReports Developer Tools requires JRE/JDK 11 or later.');
         if (notifyUser) {
           this.promptJavaDocumentation(msg);
         }

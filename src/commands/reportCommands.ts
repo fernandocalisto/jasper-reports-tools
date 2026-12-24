@@ -918,7 +918,7 @@ async function executeBatchCommand(params: {
 
   outputChannel.appendLine(
     `[${endTimestamp}] ${operationLabel} ${
-      wasCancelled ? 'cancelado' : vscode.l10n.t('completed')
+      wasCancelled ? vscode.l10n.t('cancelled') : vscode.l10n.t('completed')
     } -> Sucessos: ${result.succeeded}, Falhas: ${result.failed}${
       result.cancelled ? `, Cancelados: ${result.cancelled}` : ''
     }, Tempo: ${result.totalTimeMs}ms (${durationSec}s)`
@@ -932,7 +932,7 @@ async function executeBatchCommand(params: {
     '================================================================================'
   );
 
-  const toastMessage = vscode.l10n.t('{0} {1}: {2} {3}, {4} {5} in {6}s (Succeeded: {7}, Failed: {8}, Time: {9}ms)', operationLabel, wasCancelled ? 'cancelado' : vscode.l10n.t('completed'), result.succeeded, result.succeeded === 1 ? vscode.l10n.t('succeeded') : 'sucessos', result.failed, result.failed === 1 ? vscode.l10n.t('failed') : 'falhas', durationSec, result.succeeded, result.failed, result.totalTimeMs);
+  const toastMessage = vscode.l10n.t('{0} {1}: {2} {3}, {4} {5} in {6}s (Succeeded: {7}, Failed: {8}, Time: {9}ms)', operationLabel, wasCancelled ? vscode.l10n.t('cancelled') : vscode.l10n.t('completed'), result.succeeded, result.succeeded === 1 ? vscode.l10n.t('succeeded') : vscode.l10n.t('successes'), result.failed, result.failed === 1 ? vscode.l10n.t('failed') : vscode.l10n.t('failures'), durationSec, result.succeeded, result.failed, result.totalTimeMs);
 
   if (result.failed > 0 || wasCancelled) {
     void vscode.window.showWarningMessage(toastMessage, vscode.l10n.t('View Log')).then((action) => {
